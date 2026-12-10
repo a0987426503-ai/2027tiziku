@@ -33,7 +33,7 @@ const quickIndex = [
     href: s.hubPath,
   })),
   { label: '61 款套餐单 GB 与倍率算价台', type: '算价工具', href: '/pricing/' },
-  { label: '20 家优惠码三态核验台账（含 AMM / shanyue）', type: '优惠台账', href: '/coupons/' },
+  { label: '20 家优惠码三态核验台账（含 HQ66 / AMM）', type: '优惠台账', href: '/coupons/' },
   { label: '常见问答知识库 (FAQ)', type: '问答库', href: '/faq/' },
   { label: '原创技术 SVG 图示库', type: '图示库', href: '/diagrams/' },
 ];
@@ -124,7 +124,7 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           {QUICK_RIBBON_PILLS.map((pill) => (
             <a
               href={pill.href}
-              class={`tk-pill ${pill.accent === 'amber' ? 'is-amber' : pill.accent === 'forest' ? 'is-forest' : ''}`}
+              class={`tk-pill ${pill.accent === 'forest' ? 'is-forest' : ''}`}
             >
               {pill.label}
             </a>
@@ -222,17 +222,17 @@ const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
           <div style="display:grid;gap:6px;">
             {LIBRARY_SHELVES.map((s) => (
               <a href={s.hubPath} class="tk-btn tk-btn-sm tk-btn-outline" style="justify-content:space-between;">
-                <span>{s.code} · {s.name}</span>
+                <span>{s.name}</span>
                 <span class="tk-mono" style="font-size:0.74rem;color:var(--tk-forest);">{s.plannedArticles}篇</span>
               </a>
             ))}
           </div>
         </div>
         <div>
-          <div class="tk-mono" style="font-size:0.75rem;color:var(--tk-ink-muted);margin-bottom:6px;">核心聚焦与站务</div>
+          <div class="tk-mono" style="font-size:0.75rem;color:var(--tk-ink-muted);margin-bottom:6px;">主推档案与站务</div>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <a href="/airports/huanqiuti/" class="tk-btn tk-btn-sm tk-btn-outline">#1 环球梯</a>
-            <a href="/airports/shanyue/" class="tk-btn tk-btn-sm tk-btn-outline">#7 闪跃</a>
+            <a href="/airports/huanqiuti/" class="tk-btn tk-btn-sm tk-btn-primary">#1 环球梯（主推）</a>
+            <a href="/airports/" class="tk-btn tk-btn-sm tk-btn-outline">20 家机场榜单</a>
             <a href="/methodology/" class="tk-btn tk-btn-sm tk-btn-outline">评测方法论</a>
             <a href="/about/" class="tk-btn tk-btn-sm tk-btn-outline">关于与声明</a>
           </div>

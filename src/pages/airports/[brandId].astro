@@ -50,7 +50,9 @@ const breadcrumb = buildBreadcrumbJsonLd([
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
           <div>
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-              <span class="tk-badge is-forest">锁定排名 #{provider.rankReference}</span>
+              <span class="tk-badge is-forest">
+                {provider.rankReference === 1 ? '锁定排名 #1 · 本站唯一核心主推' : `锁定排名 #${provider.rankReference}`}
+              </span>
               <span class={`tk-badge ${badge.toneClass}`}>{badge.label}</span>
               <span class="tk-mono" style="font-size:0.78rem;color:var(--tk-ink-muted);">更新：{provider.dataUpdatedAt}</span>
             </div>

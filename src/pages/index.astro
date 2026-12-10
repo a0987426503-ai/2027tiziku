@@ -23,7 +23,6 @@ const homeFaqHighlights = [
 ].filter(Boolean);
 
 const flagship = CORE_PROVIDERS[0];
-const shanyue = CORE_PROVIDERS[6];
 
 const cardRows = CORE_PROVIDERS.map((p) => {
   const brandPlans = getPlansByBrandId(p.id);
@@ -53,18 +52,18 @@ const homepageJsonLd = [buildWebSiteJsonLd(), buildOrganizationJsonLd()];
 ---
 <BaseLayout
   title="梯子库 (2027tiziku.blog) — 核心 20 家机场档案、61 档单 GB 算价与六馆工程手册"
-  description="暖亚麻档案书库与跨境代理决策工作台：严格锁定 20 家核心机场排名（#1 环球梯、#7 闪跃 shanyue）、61 款官方套餐周期边界、三态优惠核验及 6 馆 250 篇全栈代理工程规划。"
+  description="暖亚麻档案书库与跨境代理决策工作台：唯一核心主推 #1 环球梯，按真实顺位锁定 20 家核心机场、61 款官方套餐周期边界、三态优惠核验及 6 馆 250 篇全栈代理工程手册。"
   path="/"
   jsonLd={homepageJsonLd}
 >
-  <!-- 区块 1：Split Decision Hero（左侧 3 秒选型工作台 + 右侧 #1 环球梯与 #7 闪跃双焦点卡） -->
+  <!-- 区块 1：Split Decision Hero（左侧 3 秒选型工作台 + 右侧 #1 环球梯核心主推焦点与全站榜单入口） -->
   <section class="tk-hero">
     <div class="tk-container tk-hero-grid">
       <div>
         <span class="tk-kicker">2027TIZIKU.BLOG · SHA-256 LOCKED ARCHIVE</span>
         <h1 class="tk-hero-title">不只是机场名单，而是可算价、可追源头的代理决策工作台</h1>
         <p class="tk-hero-lead">
-          严格继承 <strong>20 家核心品牌</strong> 与 <strong>61 款静态锁定套餐</strong>：<strong>#1 环球梯</strong>、<strong>#7 闪跃</strong>（4 档全 IPLC 1× 倍率与优惠码 <code class="tk-mono">shanyue</code>）、<strong>#9 光速云</strong>（<code class="tk-mono">AMM</code> 待实单核销）。无实测绝不编造毫秒延迟或虚假折扣。
+          严格继承 <strong>20 家核心品牌</strong> 与 <strong>61 款静态锁定套餐</strong>：核心主推基准为 <strong>#1 环球梯</strong>（优惠码 <code class="tk-mono">HQ66</code>），其余 #2–#20 严格按真实排行榜公平展示；同时如实保留 <strong>#9 光速云</strong>（<code class="tk-mono">AMM</code> 待实单核销）。无实测绝不编造毫秒延迟或虚假折扣。
         </p>
 
         <div class="tk-workbench-box" aria-label="3秒预算与周期过滤工作台">
@@ -99,50 +98,47 @@ const homepageJsonLd = [buildWebSiteJsonLd(), buildOrganizationJsonLd()];
         </div>
       </div>
 
-      <!-- 右栏：#1 环球梯 & #7 闪跃 双焦点卡组 -->
+      <!-- 右栏：#1 环球梯核心主推焦点 + 全站 20 家锁定榜单说明卡 -->
       <div class="tk-spotlight-stack">
         <article class="tk-focus-card is-rank1">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <div>
-              <span class="tk-badge is-forest">#1 锁定旗舰</span>
-              <strong style="font-size:1.12rem;color:var(--tk-ink);margin-left:6px;">{flagship.name}</strong>
+              <span class="tk-badge is-forest">#1 唯一核心主推旗舰</span>
+              <strong style="font-size:1.15rem;color:var(--tk-ink);margin-left:6px;">{flagship.name}</strong>
               <span class="tk-mono" style="font-size:0.78rem;color:var(--tk-ink-muted);">({flagship.id})</span>
             </div>
             <span class="tk-mono" style="font-weight:800;color:var(--tk-forest);">¥{flagship.minMonthlyPrice}/月起</span>
           </div>
           <p style="margin:8px 0;font-size:0.85rem;color:var(--tk-ink-body);">
-            {flagship.lineTypeRaw} 专线 · {flagship.protocolsRaw} · {flagship.plansSummary}
+            全站唯一核心主推基准机场：{flagship.lineTypeRaw} 专线 · {flagship.protocolsRaw} · {flagship.plansSummary}，支持月付主力与年付档位对照校验。
           </p>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;">
             <button type="button" class="tk-coupon-chip" data-copy-code={flagship.discountCode}>
-              优惠码：{flagship.discountCode} · 点击复制
+              主推优惠码：{flagship.discountCode} · 点击复制
             </button>
             <div style="display:flex;gap:8px;">
               <a href="/airports/huanqiuti/" class="tk-btn tk-btn-sm tk-btn-outline">档案详情</a>
-              <a href="/go/huanqiuti/" rel="sponsored noopener noreferrer" class="tk-btn tk-btn-sm tk-btn-primary">官网直达</a>
+              <a href="/go/huanqiuti/" rel="sponsored noopener noreferrer" class="tk-btn tk-btn-sm tk-btn-primary">主推直达官网</a>
             </div>
           </div>
         </article>
 
-        <article class="tk-focus-card">
+        <article class="tk-focus-card" style="border-left-color:var(--tk-line-strong);">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             <div>
-              <span class="tk-badge is-amber">#7 锁定新锐 · 1× IPLC</span>
-              <strong style="font-size:1.12rem;color:var(--tk-ink);margin-left:6px;">{shanyue.name}</strong>
-              <span class="tk-mono" style="font-size:0.78rem;color:var(--tk-ink-muted);">({shanyue.id})</span>
+              <span class="tk-badge is-neutral">SHA-256 锁定</span>
+              <strong style="font-size:1.06rem;color:var(--tk-ink);margin-left:6px;">#2–#20 公正顺位榜单</strong>
             </div>
-            <span class="tk-mono" style="font-weight:800;color:var(--tk-amber-deep);">¥{shanyue.minMonthlyPrice}/月起 · 4 档套餐</span>
+            <span class="tk-mono" style="font-weight:800;color:var(--tk-ink-muted);">20 品牌 · 61 SKU</span>
           </div>
           <p style="margin:8px 0;font-size:0.85rem;color:var(--tk-ink-body);">
-            全 IPLC 专线 1 倍倍率、晚高峰不限速；闪动 150GB (¥24) 与飞跃 300GB (¥44) 标注原生 IP 解锁流媒体及 ChatGPT / TikTok，另有 ¥96 / ¥180 年付月重置。
+            除 #1 核心主推外，#2 至 #20 机场全部严格按真实排行顺位与统一样式陈列；每档套餐均独立核算单 GB 成本、流量周期口径与优惠证据状态。
           </p>
           <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;">
-            <button type="button" class="tk-coupon-chip" data-copy-code={shanyue.discountCode}>
-              优惠码：{shanyue.discountCode} · 点击复制
-            </button>
+            <a href="/coupons/" class="tk-btn tk-btn-sm tk-btn-outline">三态优惠核验</a>
             <div style="display:flex;gap:8px;">
-              <a href="/airports/shanyue/" class="tk-btn tk-btn-sm tk-btn-outline">4 档规格</a>
-              <a href="/go/shanyue/" rel="sponsored noopener noreferrer" class="tk-btn tk-btn-sm tk-btn-amber">官网直达</a>
+              <a href="/airports/" class="tk-btn tk-btn-sm tk-btn-outline">20 家完整榜单</a>
+              <a href="/pricing/" class="tk-btn tk-btn-sm tk-btn-outline">61 档算价台</a>
             </div>
           </div>
         </article>
@@ -169,7 +165,7 @@ const homepageJsonLd = [buildWebSiteJsonLd(), buildOrganizationJsonLd()];
           const hasCoupon = p.discountVerificationStatus !== 'no_coupon';
           return (
             <article
-              class={`tk-index-card ${p.rankReference === 1 ? 'is-pinned-1' : p.rankReference === 7 ? 'is-pinned-7' : ''}`}
+              class={`tk-index-card ${p.rankReference === 1 ? 'is-pinned-1' : ''}`}
               data-brand-id={p.id}
               data-brand-name={p.name}
               data-rank={p.rankReference}
@@ -187,6 +183,7 @@ const homepageJsonLd = [buildWebSiteJsonLd(), buildOrganizationJsonLd()];
                 <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
                   <span class="tk-mono" style="font-size:0.76rem;font-weight:800;color:var(--tk-forest);">
                     NO.{String(p.rankReference).padStart(2, '0')}
+                    {p.rankReference === 1 && <span class="tk-badge is-forest" style="margin-left:4px;">核心主推</span>}
                   </span>
                   <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;color:var(--tk-ink-muted);cursor:pointer;">
                     <input type="checkbox" class="tk-compare-check" value={p.id} />
@@ -328,7 +325,7 @@ const homepageJsonLd = [buildWebSiteJsonLd(), buildOrganizationJsonLd()];
         </p>
         <div style="display:grid;gap:8px;">
           <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:var(--tk-radius-sm);background:var(--tk-ok-soft);border:1px solid var(--tk-ok-border);">
-            <span><strong>快照已收录</strong>（#1 HQ66 · #7 shanyue 等）</span>
+            <span><strong>快照已收录</strong>（#1 HQ66 等历史核定折扣码）</span>
             <strong class="tk-mono" style="color:var(--tk-ok);">{snapshotCount} 家</strong>
           </div>
           <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:var(--tk-radius-sm);background:var(--tk-warn-soft);border:1px solid var(--tk-warn-border);">

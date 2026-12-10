@@ -203,20 +203,79 @@ async function main() {
     const homeMetrics = await evalJs(cdp, `(() => {
       const footer = document.querySelector('footer');
       const footerText = footer ? footer.innerText.toLowerCase() : '';
+      const ribbonLinks = Array.from(document.querySelectorAll('.tk-ribbon .tk-pill')).map((a) => ({
+        text: (a.textContent || '').trim(),
+        href: a.getAttribute('href') || '',
+      }));
+      const heroFocusCards = Array.from(document.querySelectorAll('.tk-spotlight-stack .tk-focus-card')).map((el) => ({
+        text: (el.innerText || '').trim(),
+        isRank1: el.classList.contains('is-rank1'),
+      }));
+      const deckCards = Array.from(document.querySelectorAll('#tkCardDeck .tk-index-card')).map((el) => ({
+        id: el.getAttribute('data-brand-id'),
+        rank: Number(el.getAttribute('data-rank')),
+        isPinned1: el.classList.contains('is-pinned-1'),
+        isPinned7: el.classList.contains('is-pinned-7'),
+        text: (el.innerText || '').trim(),
+      }));
       return {
         overflow: document.documentElement.scrollWidth > window.innerWidth,
         scrollWidth: document.documentElement.scrollWidth,
         innerWidth: window.innerWidth,
-        cards: document.querySelectorAll('#tkCardDeck .tk-index-card').length,
+        cards: deckCards.length,
         hasForbiddenFooter: /sitemap|llms\\.txt|rss/.test(footerText),
         cmdSearchVisible: getComputedStyle(document.querySelector('.tk-cmd-wrap')).display !== 'none',
+        ribbonLinks,
+        heroFocusCards,
+        deckCards,
       };
     })()`);
+    const expectedRibbon = [
+      { text: '优惠核验', href: '/coupons/' },
+      { text: '档案算价', href: '/library/airport-audits/' },
+      { text: '客户端工程', href: '/library/client-apps/' },
+      { text: '协议内核', href: '/library/protocols/' },
+      { text: '专线路由', href: '/library/network-routing/' },
+      { text: '隐私与DNS', href: '/library/privacy-security/' },
+      { text: 'AI与排障', href: '/library/ai-troubleshooting/' },
+      { text: '技术图示库', href: '/diagrams/' },
+    ];
+    if (JSON.stringify(homeMetrics.ribbonLinks) !== JSON.stringify(expectedRibbon)) {
+      throw new Error(`Desktop ribbon mismatch: ${JSON.stringify(homeMetrics.ribbonLinks)}`);
+    }
+    for (const rLink of homeMetrics.ribbonLinks) {
+      const rResp = await fetch(`${baseUrl}${rLink.href}`);
+      if (rResp.status !== 200) throw new Error(`Ribbon target HTTP ${rResp.status} on ${rLink.href}`);
+    }
+    const heroTextJoined = homeMetrics.heroFocusCards.map((c) => c.text).join('\n');
+    if (
+      !homeMetrics.heroFocusCards[0]?.isRank1 ||
+      !heroTextJoined.includes('环球梯') ||
+      !heroTextJoined.includes('唯一核心主推旗舰') ||
+      /闪跃|shanyue|新锐/.test(heroTextJoined)
+    ) {
+      throw new Error(`Homepage Hero spotlight positioning invalid: ${JSON.stringify(homeMetrics.heroFocusCards)}`);
+    }
+    const ranksOrder = homeMetrics.deckCards.map((c) => c.rank);
+    const expectedOrder = Array.from({ length: 20 }, (_, i) => i + 1);
+    if (JSON.stringify(ranksOrder) !== JSON.stringify(expectedOrder)) {
+      throw new Error(`Homepage deck rank order invalid: ${JSON.stringify(ranksOrder)}`);
+    }
+    if (
+      homeMetrics.deckCards[0]?.id !== 'huanqiuti' ||
+      !homeMetrics.deckCards[0]?.isPinned1 ||
+      homeMetrics.deckCards[6]?.id !== 'shanyue' ||
+      homeMetrics.deckCards[6]?.isPinned7 ||
+      /主推|推荐|新锐|特选/.test(homeMetrics.deckCards[6]?.text || '')
+    ) {
+      throw new Error(`Deck #1/#7 positioning invalid: #1=${JSON.stringify(homeMetrics.deckCards[0])} #7=${JSON.stringify(homeMetrics.deckCards[6])}`);
+    }
     if (homeMetrics.overflow) throw new Error(`Desktop 1440 overflow: ${homeMetrics.scrollWidth} > ${homeMetrics.innerWidth}`);
     if (homeMetrics.cards !== 20) throw new Error(`Expected 20 airport cards, got ${homeMetrics.cards}`);
     if (homeMetrics.hasForbiddenFooter) throw new Error('Forbidden Sitemap/RSS/llms.txt found in rendered footer!');
     if (!homeMetrics.cmdSearchVisible) throw new Error('Desktop command search hidden on 1440px');
     await saveShot(cdp, 'home-desktop-1440.png');
+    await saveShot(cdp, 'after-home-desktop-1440.png');
 
     // Test interactive 3s budget filter + compare tray + shelf tab
     const interHome = await evalJs(cdp, `(() => {
@@ -249,9 +308,52 @@ async function main() {
     }
     await saveShot(cdp, 'pricing-desktop-1440.png');
 
-    // Shanyue page screenshot
+    // Airports index, #1 huanqiuti & #7 shanyue checks + screenshots
+    await navigateAndWait(cdp, `${baseUrl}/airports/`);
+    const airportsCheck = await evalJs(cdp, `(() => {
+      const cards = Array.from(document.querySelectorAll('#tkAirportGrid .tk-index-card'));
+      return {
+        count: cards.length,
+        hasPinned7: cards.some((c) => c.classList.contains('is-pinned-7')),
+        card7BorderTop: cards[6] ? getComputedStyle(cards[6]).borderTopColor : '',
+        card6BorderTop: cards[5] ? getComputedStyle(cards[5]).borderTopColor : '',
+        card7Text: cards[6] ? (cards[6].innerText || '').trim() : '',
+        overflow: document.documentElement.scrollWidth > window.innerWidth,
+      };
+    })()`);
+    if (
+      airportsCheck.count !== 20 ||
+      airportsCheck.hasPinned7 ||
+      airportsCheck.card7BorderTop !== airportsCheck.card6BorderTop ||
+      /主推|推荐|新锐/.test(airportsCheck.card7Text) ||
+      airportsCheck.overflow
+    ) {
+      throw new Error(`Airports directory hierarchy check failed: ${JSON.stringify(airportsCheck)}`);
+    }
+    await saveShot(cdp, 'after-airports-desktop-1440.png');
+
+    await navigateAndWait(cdp, `${baseUrl}/airports/huanqiuti/`);
+    const hqCheck = await evalJs(cdp, `(() => ({
+      bodyText: document.body.innerText || '',
+      hasGo: Boolean(document.querySelector('a[href="/go/huanqiuti/"]')),
+      hasHqCode: (document.body.innerText || '').includes('HQ66'),
+    }))()`);
+    if (!hqCheck.bodyText.includes('锁定排名 #1 · 本站唯一核心主推') || !hqCheck.hasGo || !hqCheck.hasHqCode) {
+      throw new Error(`Huanqiuti flagship detail check failed: ${JSON.stringify(hqCheck)}`);
+    }
+
     await navigateAndWait(cdp, `${baseUrl}/airports/shanyue/`);
+    const syCheck = await evalJs(cdp, `(() => ({
+      badgeText: (document.querySelector('.tk-card .tk-badge')?.textContent || '').trim(),
+      rows: document.querySelectorAll('table.tk-table tbody tr').length,
+      hasGo: Boolean(document.querySelector('a[href="/go/shanyue/"]')),
+      hasCode: (document.body.innerText || '').includes('shanyue'),
+    }))()`);
+    if (syCheck.badgeText !== '锁定排名 #7' || syCheck.rows !== 4 || !syCheck.hasGo || !syCheck.hasCode) {
+      throw new Error(`Shanyue #7 detail check failed: ${JSON.stringify(syCheck)}`);
+    }
     await saveShot(cdp, 'shanyue-desktop-1440.png');
+    await saveShot(cdp, 'after-shanyue-desktop-1440.png');
 
     // FAQ 576 complete archive: DOM count, 6x96 shelf filters, search queries, expand/collapse all, URL pre-filter, bidirectional nav
     await navigateAndWait(cdp, `${baseUrl}/faq/`);
@@ -566,10 +668,16 @@ async function main() {
         sw: document.documentElement.scrollWidth,
         iw: window.innerWidth,
         tabVisible: getComputedStyle(document.querySelector('.tk-bottom-bar')).display !== 'none',
+        ribbonTexts: Array.from(document.querySelectorAll('.tk-ribbon .tk-pill')).map((a) => (a.textContent || '').trim()),
       })`);
       if (vp.sw > vp.iw) throw new Error(`Viewport ${w}x${h} horizontal overflow: ${vp.sw} > ${vp.iw}`);
       if (!vp.tabVisible) throw new Error(`Mobile bottom tab bar hidden at ${w}x${h}`);
+      if (JSON.stringify(vp.ribbonTexts) !== JSON.stringify(expectedRibbon.map((x) => x.text))) {
+        throw new Error(`Mobile ribbon mismatch at ${w}x${h}: ${JSON.stringify(vp.ribbonTexts)}`);
+      }
       await saveShot(cdp, shot);
+      if (w === 390) await saveShot(cdp, 'after-home-mobile-390.png');
+      if (w === 360) await saveShot(cdp, 'after-home-mobile-360.png');
 
       await navigateAndWait(cdp, `${baseUrl}/diagrams/`);
       const dvp = await evalJs(cdp, `({
@@ -617,13 +725,24 @@ async function main() {
     // Test mobile Bottom Sheet open at 390x844
     await cdp.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
     await navigateAndWait(cdp, `${baseUrl}/`);
-    const sheetOpened = await evalJs(cdp, `(() => {
+    const sheetCheck = await evalJs(cdp, `(() => {
       document.getElementById('tkTabSheetBtn').click();
-      return document.getElementById('tkMobileSheet').classList.contains('is-open');
+      const sheet = document.getElementById('tkMobileSheet');
+      const txt = sheet ? sheet.innerText : '';
+      return {
+        isOpen: Boolean(sheet && sheet.classList.contains('is-open')),
+        hasCPrefix: /C[1-6]\\s*·/.test(txt),
+        hasShanyueShortcut: txt.includes('闪跃'),
+        hasHuanqiutiPrimary: txt.includes('#1 环球梯（主推）'),
+      };
     })()`);
-    if (!sheetOpened) throw new Error('Mobile bottom sheet failed to open');
+    if (!sheetCheck.isOpen || sheetCheck.hasCPrefix || sheetCheck.hasShanyueShortcut || !sheetCheck.hasHuanqiutiPrimary) {
+      throw new Error(`Mobile bottom sheet audit failed: ${JSON.stringify(sheetCheck)}`);
+    }
+    const sheetOpened = sheetCheck.isOpen;
     await new Promise((r) => setTimeout(r, 300));
     await saveShot(cdp, 'mobile-sheet-390.png');
+    await saveShot(cdp, 'after-mobile-sheet-390.png');
 
     if (cdp.consoleErrors.length || cdp.pageErrors.length || cdp.networkErrors.length) {
       throw new Error(`Console/Page/Network errors: ${JSON.stringify({ consoleErrors: cdp.consoleErrors, pageErrors: cdp.pageErrors, networkErrors: cdp.networkErrors })}`);

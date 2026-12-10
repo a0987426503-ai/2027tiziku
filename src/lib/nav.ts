@@ -23,15 +23,13 @@ export const PRIMARY_NAV_LINKS: DirectNavEntry[] = [
  * 桌面端第二行可横向滚动快选胶囊带
  */
 export const QUICK_RIBBON_PILLS = [
-  { label: '#1 环球梯', href: '/airports/huanqiuti/', accent: 'amber' as const },
-  { label: '#7 闪跃', href: '/airports/shanyue/', accent: 'amber' as const },
   { label: '优惠核验', href: '/coupons/', accent: 'forest' as const },
-  { label: 'C1 档案算价', href: '/library/airport-audits/', accent: 'neutral' as const },
-  { label: 'C2 客户端工程', href: '/library/client-apps/', accent: 'neutral' as const },
-  { label: 'C3 协议内核', href: '/library/protocols/', accent: 'neutral' as const },
-  { label: 'C4 专线路由', href: '/library/network-routing/', accent: 'neutral' as const },
-  { label: 'C5 隐私与DNS', href: '/library/privacy-security/', accent: 'neutral' as const },
-  { label: 'C6 AI与排障', href: '/library/ai-troubleshooting/', accent: 'neutral' as const },
+  { label: '档案算价', href: '/library/airport-audits/', accent: 'neutral' as const },
+  { label: '客户端工程', href: '/library/client-apps/', accent: 'neutral' as const },
+  { label: '协议内核', href: '/library/protocols/', accent: 'neutral' as const },
+  { label: '专线路由', href: '/library/network-routing/', accent: 'neutral' as const },
+  { label: '隐私与DNS', href: '/library/privacy-security/', accent: 'neutral' as const },
+  { label: 'AI与排障', href: '/library/ai-troubleshooting/', accent: 'neutral' as const },
   { label: '技术图示库', href: '/diagrams/', accent: 'forest' as const },
 ];
 
@@ -40,7 +38,7 @@ export const QUICK_RIBBON_PILLS = [
  */
 export const FOOTER_KEYWORD_TAGS = [
   { label: 'IEPL / IPLC 专线', href: '/airports/?line=dedicated' },
-  { label: '闪跃四档 1× 倍率', href: '/airports/shanyue/' },
+  { label: '20 家核心机场完整榜单', href: '/airports/' },
   { label: '环球梯 HQ66 档案', href: '/airports/huanqiuti/' },
   { label: 'annual_total 年付防坑', href: '/pricing/#billing-guard' },
   { label: '光速云 AMM 核验', href: '/coupons/' },
@@ -86,8 +84,8 @@ export const FOOTER_COLUMNS = [
       { label: '评测方法论与数据锁', href: '/methodology/' },
       { label: '数据变更与更新日志', href: '/changelog/' },
       { label: '免责声明与服务边界', href: '/disclaimer/' },
-      { label: '#1 环球梯公开规格档案', href: '/airports/huanqiuti/' },
-      { label: '#7 闪跃四档官方规格', href: '/airports/shanyue/' },
+      { label: '#1 环球梯主推公开档案', href: '/airports/huanqiuti/' },
+      { label: '20 家机场排行榜总表 (#1–#20)', href: '/airports/' },
     ],
   },
 ];

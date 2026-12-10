@@ -16,7 +16,7 @@ const breadcrumb = buildBreadcrumbJsonLd([
 ---
 <BaseLayout
   title="20 家核心机场档案库（排名 1–20 锁定）"
-  description="梯子库核心 20 家专线与多线机场完整档案索引：#1 环球梯、#7 闪跃（4 档官网 IPLC 套餐及 shanyue 优惠码）、#9 光速云（AMM 待核销）与全量 61 款套餐入口。"
+  description="梯子库核心 20 家专线与多线机场完整档案索引：以 #1 环球梯作为核心主推参照基准，按真实排名顺序列出 #1–#20 全量品牌、61 款官方套餐周期与三态优惠证据。"
   path="/airports/"
   jsonLd={breadcrumb}
 >
@@ -51,7 +51,7 @@ const breadcrumb = buildBreadcrumbJsonLd([
           const isDedicated = p.lineCategory === 'dedicated' || /IPLC|IEPL/i.test(p.lineTypeRaw);
           return (
             <article
-              class={`tk-index-card ${p.rankReference === 1 ? 'is-pinned-1' : p.rankReference === 7 ? 'is-pinned-7' : ''}`}
+              class={`tk-index-card ${p.rankReference === 1 ? 'is-pinned-1' : ''}`}
               data-dedicated={isDedicated ? '1' : '0'}
               data-coupon={p.discountVerificationStatus !== 'no_coupon' ? '1' : '0'}
               data-lifetime={hasLifetime ? '1' : '0'}

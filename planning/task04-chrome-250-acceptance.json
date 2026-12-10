@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-10T19:13:13.377Z",
+  "generatedAt": "2026-12-10T19:40:40.393Z",
   "chromeExecutable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-  "durationMs250Pass": 104267,
+  "durationMs250Pass": 89585,
   "totalArticlesTested": 250,
   "desktop1440Passed": 250,
   "responsiveGroupedPassed": 250,
