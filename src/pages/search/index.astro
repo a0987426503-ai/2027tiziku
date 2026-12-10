@@ -1,0 +1,130 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+
+const breadcrumb = buildBreadcrumbJsonLd([
+  { name: '首页', path: '/' },
+  { name: '全站离线检索', path: '/search/' },
+]);
+---
+<BaseLayout
+  title="全站离线快捷检索"
+  description="零后端纯静态检索 20 家核心机场、61 款套餐、6 大专题馆、250 篇选题目录、技术 SVG 图示与 FAQ 问答。"
+  path="/search/"
+  jsonLd={breadcrumb}
+>
+  <section class="tk-section">
+    <div class="tk-container">
+      <div class="tk-sec-head">
+        <div>
+          <span class="tk-kicker">OFFLINE ZERO-BACKEND SEARCH</span>
+          <h1 class="tk-sec-title">梯子库全站离线检索引擎</h1>
+          <p class="tk-sec-sub">直接加载静态 <code class="tk-mono">/search-index.json</code>，支持机场名、优惠码、套餐、选题与问答全文匹配。</p>
+        </div>
+      </div>
+
+      <div class="tk-card" style="margin-bottom:18px;">
+        <input
+          id="tkPageSearchInput"
+          type="search"
+          placeholder="输入关键词回车或实时搜索（如：环球梯、闪跃、AMM、Reality、HomeProxy）..."
+          aria-label="全站检索输入"
+          style="width:100%;height:44px;padding:0 14px;border:1px solid var(--tk-line-strong);border-radius:var(--tk-radius-sm);background:var(--tk-paper);font-size:1rem;"
+        />
+      </div>
+
+      <div id="tkSearchStatus" class="tk-mono" style="font-size:0.84rem;color:var(--tk-forest);font-weight:700;margin-bottom:12px;">
+        正在加载离线索引...
+      </div>
+      <div id="tkSearchResults" class="tk-article-list"></div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var input = document.getElementById('tkPageSearchInput');
+      var status = document.getElementById('tkSearchStatus');
+      var out = document.getElementById('tkSearchResults');
+      var indexData = [];
+
+      var urlParams = new URLSearchParams(window.location.search);
+      var initQ = (urlParams.get('q') || '').trim();
+      if (input && initQ) input.value = initQ;
+
+      function runSearch() {
+        var q = ((input && input.value) || '').trim().toLowerCase();
+        var hits = !q ? indexData.slice(0, 24) : indexData.filter(function (row) {
+          return row.searchText.indexOf(q) !== -1;
+        }).slice(0, 40);
+
+        if (status) {
+          status.textContent = q
+            ? '关键词 "' + q + '" 共命中 ' + hits.length + ' 条结果（展示前 40 条）'
+            : '索引已就绪（共 ' + indexData.length + ' 条全站记录），默认展示前 24 条热点条目：';
+        }
+        if (!out) return;
+        out.innerHTML = '';
+        if (!hits.length) {
+          var empty = document.createElement('div');
+          empty.className = 'tk-card';
+          empty.textContent = '未命中匹配记录，请更换关键词（例如：环球梯、闪跃、AMM、TUN、DNS）。';
+          out.appendChild(empty);
+          return;
+        }
+        hits.forEach(function (h) {
+          var card = document.createElement('article');
+          card.className = 'tk-article-row';
+          var top = document.createElement('div');
+          top.style.display = 'flex';
+          top.style.justifyContent = 'space-between';
+          top.style.gap = '8px';
+          var badge = document.createElement('span');
+          badge.className = 'tk-badge is-forest';
+          badge.textContent = h.kind;
+          var pathSpan = document.createElement('span');
+          pathSpan.className = 'tk-mono';
+          pathSpan.style.fontSize = '0.75rem';
+          pathSpan.style.color = 'var(--tk-ink-muted)';
+          pathSpan.textContent = h.href;
+          top.appendChild(badge);
+          top.appendChild(pathSpan);
+
+          var link = document.createElement('a');
+          link.href = h.href;
+          link.style.fontWeight = '700';
+          link.style.fontSize = '0.96rem';
+          link.textContent = h.title;
+
+          var desc = document.createElement('div');
+          desc.style.fontSize = '0.82rem';
+          desc.style.color = 'var(--tk-ink-muted)';
+          desc.textContent = h.summary;
+
+          card.appendChild(top);
+          card.appendChild(link);
+          card.appendChild(desc);
+          out.appendChild(card);
+        });
+      }
+
+      fetch('/search-index.json')
+        .then(function (r) { return r.json(); })
+        .then(function (data) {
+          indexData = Array.isArray(data) ? data : [];
+          runSearch();
+        })
+        .catch(function () {
+          if (status) status.textContent = '离线索引加载失败，请通过本地静态服务器或线上访问查看。';
+        });
+
+      if (input) {
+        input.addEventListener('input', function () {
+          var v = (input.value || '').trim();
+          var target = v ? '/search/?q=' + encodeURIComponent(v) : '/search/';
+          window.history.replaceState(null, '', target);
+          runSearch();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

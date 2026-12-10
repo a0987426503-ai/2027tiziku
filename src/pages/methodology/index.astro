@@ -1,0 +1,59 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { CORE_LEDGER_ISSUES, CORE_MANIFEST } from '@/lib/core-data';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+
+const breadcrumb = buildBreadcrumbJsonLd([
+  { name: '首页', path: '/' },
+  { name: '评测方法论与数据锁', path: '/methodology/' },
+]);
+---
+<BaseLayout
+  title="评测方法论、SHA-256 数据锁与证据边界说明"
+  description="公开梯子库 20 家核心品牌排名锁定规则、6 个核心 JSON 的 SHA-256 校验机制、annual_total 算价口径与待核实字段披露准则。"
+  path="/methodology/"
+  jsonLd={breadcrumb}
+>
+  <section class="tk-section">
+    <div class="tk-container" style="max-width:920px;">
+      <span class="tk-kicker">METHODOLOGY & DATA INTEGRITY</span>
+      <h1 class="tk-sec-title" style="margin-bottom:14px;">评测方法论、SHA-256 数据锁与数据边界</h1>
+
+      <div class="tk-card" style="margin-bottom:18px;">
+        <h2 style="font-size:1.2rem;margin-bottom:8px;">1. 核心数据锁与非虚构红线</h2>
+        <ul style="margin:0;padding-left:20px;display:grid;gap:8px;font-size:0.9rem;">
+          <li><strong>锁定序列：</strong>20 家核心品牌（<code class="tk-mono">#1 huanqiuti</code> 环球梯、<code class="tk-mono">#7 shanyue</code> 闪跃等）与 61 款套餐构建前强制由 <code class="tk-mono">scripts/verify-core-data.mjs</code> 校对 SHA-256。</li>
+          <li><strong>零编造原则：</strong>所有未完成实际测线采样的延迟、速率与流媒体解锁率均如实标为待核实，绝不伪造“跑满千兆”或虚假评分。</li>
+          <li><strong>周期保守口径：</strong>年付整年总量 (<code class="tk-mono">annual_total</code>) 按全年除以 12 个月提示，区间流量（如快狸 <code class="tk-mono">30~50GB</code>）按保守下限 <code class="tk-mono">30GB</code> 参与单 GB 核算。</li>
+        </ul>
+      </div>
+
+      <div class="tk-card" style="margin-bottom:18px;">
+        <h2 style="font-size:1.2rem;margin-bottom:10px;">2. 本站 6 份核心 JSON SHA-256 锁清单</h2>
+        <div class="tk-table-wrap">
+          <table class="tk-table">
+            <thead>
+              <tr><th>核心文件</th><th>字节数</th><th>SHA-256 锁定指纹</th></tr>
+            </thead>
+            <tbody>
+              {Object.entries(CORE_MANIFEST.checksums).map(([name, info]) => (
+                <tr>
+                  <td class="tk-mono"><strong>{name}</strong></td>
+                  <td class="tk-mono">{info.bytes}</td>
+                  <td class="tk-mono" style="font-size:0.76rem;word-break:break-all;">{info.sha256}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tk-card">
+        <h2 style="font-size:1.2rem;margin-bottom:8px;">3. 异常口径追踪台账（共 {CORE_LEDGER_ISSUES.length} 项）</h2>
+        <p style="font-size:0.88rem;color:var(--tk-ink-body);margin:0;">
+          台账自动跟踪历史上存在的简介推广残余词、AFF 变更史、2 款年付整年总量警示 (<code class="tk-mono">lingdongyun</code> / <code class="tk-mono">muguangjiasu</code>)、快狸区间下限及极连云原始重复记录去重状态。
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

@@ -1,0 +1,70 @@
+/* ==========================================================================
+   梯子库 (2027tiziku.blog) — 原创设计令牌系统
+   视觉主题：暖亚麻档案书库 × 交互式决策工作台 (Warm Archival Index & Workbench)
+   独立命名空间：--tk-* (100% 原创，零复刻历史博客任何色板、布局或命名)
+   ========================================================================== */
+
+:root {
+  /* 1. 书库纸面与画布层级 */
+  --tk-paper: #FBF9F5;           /* 暖亚麻主画布 */
+  --tk-card: #FFFFFF;            /* 纯白索引卡与工作台表面 */
+  --tk-sand: #F2EFE8;            /* 暖砂次级分区与胶囊底 */
+  --tk-sand-deep: #E7E1D4;       /* 表头与激活对比底 */
+  --tk-pine-dark: #18241E;       /* 深松针炭绿结构带与跋文页脚底 */
+  --tk-pine-elev: #22332B;       /* 深区次级容器底 */
+
+  /* 2. 书库结构边框 */
+  --tk-line: #DFD9CD;            /* 细线网格边框 */
+  --tk-line-strong: #C2B9A7;     /* 强分隔线 */
+  --tk-line-dark: #2D4036;       /* 深底内分隔线 */
+
+  /* 3. 排印墨色阶（高对比 WCAG AA+） */
+  --tk-ink: #1A211D;             /* 主标题深墨 */
+  --tk-ink-body: #37433D;        /* 正文墨绿炭 */
+  --tk-ink-muted: #5E6B64;       /* 辅助刻度文字 */
+  --tk-ink-on-dark: #F3F6F4;     /* 深松针底上主文字 */
+  --tk-ink-muted-dark: #B6C5BC;  /* 深松针底上辅文字 */
+
+  /* 4. 品牌主色：深松林绿 (Forest Pine) */
+  --tk-forest: #14533C;
+  --tk-forest-hover: #0E3D2C;
+  --tk-forest-soft: #EAF4F0;
+  --tk-forest-ring: #B8D9CC;
+
+  /* 5. 品牌辅色：暖琥珀金 (Warm Amber) */
+  --tk-amber: #C86D1A;
+  --tk-amber-deep: #9A4F0C;
+  --tk-amber-soft: #FDF3E7;
+  --tk-amber-ring: #F3C89A;
+
+  /* 6. 语义核验状态色 */
+  --tk-ok: #15803D;
+  --tk-ok-soft: #ECFDF3;
+  --tk-ok-border: #A7F3D0;
+
+  --tk-warn: #B45309;
+  --tk-warn-soft: #FFFBEB;
+  --tk-warn-border: #FDE68A;
+
+  --tk-neutral: #475569;
+  --tk-neutral-soft: #F1F5F9;
+  --tk-neutral-border: #CBD5E1;
+
+  --tk-danger: #B91C1C;
+  --tk-danger-soft: #FEF2F2;
+  --tk-danger-border: #FECACA;
+
+  /* 7. 排印字体栈：衬线展示标题 × 无衬线正文 × 等宽数据表 */
+  --tk-font-display: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "PingFang SC", Georgia, serif;
+  --tk-font-sans: "MiSans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --tk-font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+
+  /* 8. 圆角、阴影与尺寸节奏 */
+  --tk-radius-sm: 6px;
+  --tk-radius-md: 10px;
+  --tk-radius-lg: 14px;
+  --tk-radius-pill: 999px;
+  --tk-shadow-card: 0 2px 10px rgba(24, 36, 30, 0.04);
+  --tk-shadow-float: 0 12px 32px rgba(24, 36, 30, 0.14);
+  --tk-container-max: 1240px;
+}

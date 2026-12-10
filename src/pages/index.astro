@@ -1,0 +1,609 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DiagramPreviewSvg from '@/components/DiagramPreviewSvg.astro';
+import {
+  CORE_COUPONS,
+  CORE_PROVIDERS,
+  computePlanMetrics,
+  getCouponBadgeMeta,
+  getPlansByBrandId,
+  getPrimaryMonthlyPlan,
+} from '@/lib/core-data';
+import { LIBRARY_SHELVES, getPlannedArticlesByShelf } from '@/lib/shelves';
+import { ALL_FAQS } from '@/data/faqs';
+import { buildOrganizationJsonLd, buildWebSiteJsonLd } from '@/lib/seo';
+
+const homeFaqHighlights = [
+  ALL_FAQS[0],
+  ALL_FAQS[96],
+  ALL_FAQS[192],
+  ALL_FAQS[288],
+  ALL_FAQS[384],
+  ALL_FAQS[480],
+].filter(Boolean);
+
+const flagship = CORE_PROVIDERS[0];
+const shanyue = CORE_PROVIDERS[6];
+
+const cardRows = CORE_PROVIDERS.map((p) => {
+  const brandPlans = getPlansByBrandId(p.id);
+  const primary = getPrimaryMonthlyPlan(p.id);
+  const metrics = primary ? computePlanMetrics(primary, 1) : null;
+  const hasLifetime = brandPlans.some((pl) => pl.dataPeriod === 'lifetime_quota');
+  const hasAnnual = brandPlans.some((pl) => pl.period === 'year');
+  const hasAnnualTotal = brandPlans.some((pl) => pl.dataPeriod === 'annual_total');
+  const badge = getCouponBadgeMeta(p.discountVerificationStatus);
+  return {
+    provider: p,
+    plansCount: brandPlans.length,
+    primary,
+    metrics,
+    hasLifetime,
+    hasAnnual,
+    hasAnnualTotal,
+    badge,
+  };
+});
+
+const snapshotCount = CORE_COUPONS.filter((c) => c.verificationStatus === 'snapshot_recorded').length;
+const pendingCount = CORE_COUPONS.filter((c) => c.verificationStatus === 'recorded_pending_checkout').length;
+const noCouponCount = CORE_COUPONS.filter((c) => c.verificationStatus === 'no_coupon').length;
+
+const homepageJsonLd = [buildWebSiteJsonLd(), buildOrganizationJsonLd()];
+---
+<BaseLayout
+  title="梯子库 (2027tiziku.blog) — 核心 20 家机场档案、61 档单 GB 算价与六馆工程手册"
+  description="暖亚麻档案书库与跨境代理决策工作台：严格锁定 20 家核心机场排名（#1 环球梯、#7 闪跃 shanyue）、61 款官方套餐周期边界、三态优惠核验及 6 馆 250 篇全栈代理工程规划。"
+  path="/"
+  jsonLd={homepageJsonLd}
+>
+  <!-- 区块 1：Split Decision Hero（左侧 3 秒选型工作台 + 右侧 #1 环球梯与 #7 闪跃双焦点卡） -->
+  <section class="tk-hero">
+    <div class="tk-container tk-hero-grid">
+      <div>
+        <span class="tk-kicker">2027TIZIKU.BLOG · SHA-256 LOCKED ARCHIVE</span>
+        <h1 class="tk-hero-title">不只是机场名单，而是可算价、可追源头的代理决策工作台</h1>
+        <p class="tk-hero-lead">
+          严格继承 <strong>20 家核心品牌</strong> 与 <strong>61 款静态锁定套餐</strong>：<strong>#1 环球梯</strong>、<strong>#7 闪跃</strong>（4 档全 IPLC 1× 倍率与优惠码 <code class="tk-mono">shanyue</code>）、<strong>#9 光速云</strong>（<code class="tk-mono">AMM</code> 待实单核销）。无实测绝不编造毫秒延迟或虚假折扣。
+        </p>
+
+        <div class="tk-workbench-box" aria-label="3秒预算与周期过滤工作台">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:0.9rem;color:var(--tk-ink);">3 秒选型过滤工作台</strong>
+            <span id="tkHeroMatchCount" class="tk-mono" style="font-size:0.8rem;color:var(--tk-forest);font-weight:700;">
+              当前匹配：20 / 20 家品牌
+            </span>
+          </div>
+
+          <div style="margin-top:10px;font-size:0.78rem;color:var(--tk-ink-muted);">按月付最低门槛：</div>
+          <div class="tk-filter-row" data-filter-group="budget">
+            <button type="button" class="tk-chip-btn is-active" data-budget="all">全部预算</button>
+            <button type="button" class="tk-chip-btn" data-budget="low">入门 ¥9.9–¥18</button>
+            <button type="button" class="tk-chip-btn" data-budget="mid">主力 ¥19–¥24</button>
+            <button type="button" class="tk-chip-btn" data-budget="high">大流量 ¥25+</button>
+          </div>
+
+          <div style="margin-top:10px;font-size:0.78rem;color:var(--tk-ink-muted);">按能力与优惠条件：</div>
+          <div class="tk-filter-row" data-filter-group="trait">
+            <button type="button" class="tk-chip-btn is-active" data-trait="all">全部特性</button>
+            <button type="button" class="tk-chip-btn" data-trait="iplc">含 IPLC / IEPL</button>
+            <button type="button" class="tk-chip-btn" data-trait="coupon">有公开优惠码</button>
+            <button type="button" class="tk-chip-btn" data-trait="lifetime">含不限时流量包</button>
+          </div>
+
+          <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;">
+            <a href="#sec-deck" class="tk-btn tk-btn-primary tk-btn-sm">下钻匹配索引卡 ↓</a>
+            <a href="/pricing/" class="tk-btn tk-btn-outline tk-btn-sm">打开 61 档算价台</a>
+            <a href="/coupons/" class="tk-btn tk-btn-outline tk-btn-sm">三态优惠台账</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右栏：#1 环球梯 & #7 闪跃 双焦点卡组 -->
+      <div class="tk-spotlight-stack">
+        <article class="tk-focus-card is-rank1">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <span class="tk-badge is-forest">#1 锁定旗舰</span>
+              <strong style="font-size:1.12rem;color:var(--tk-ink);margin-left:6px;">{flagship.name}</strong>
+              <span class="tk-mono" style="font-size:0.78rem;color:var(--tk-ink-muted);">({flagship.id})</span>
+            </div>
+            <span class="tk-mono" style="font-weight:800;color:var(--tk-forest);">¥{flagship.minMonthlyPrice}/月起</span>
+          </div>
+          <p style="margin:8px 0;font-size:0.85rem;color:var(--tk-ink-body);">
+            {flagship.lineTypeRaw} 专线 · {flagship.protocolsRaw} · {flagship.plansSummary}
+          </p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="tk-coupon-chip" data-copy-code={flagship.discountCode}>
+              优惠码：{flagship.discountCode} · 点击复制
+            </button>
+            <div style="display:flex;gap:8px;">
+              <a href="/airports/huanqiuti/" class="tk-btn tk-btn-sm tk-btn-outline">档案详情</a>
+              <a href="/go/huanqiuti/" rel="sponsored noopener noreferrer" class="tk-btn tk-btn-sm tk-btn-primary">官网直达</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="tk-focus-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <span class="tk-badge is-amber">#7 锁定新锐 · 1× IPLC</span>
+              <strong style="font-size:1.12rem;color:var(--tk-ink);margin-left:6px;">{shanyue.name}</strong>
+              <span class="tk-mono" style="font-size:0.78rem;color:var(--tk-ink-muted);">({shanyue.id})</span>
+            </div>
+            <span class="tk-mono" style="font-weight:800;color:var(--tk-amber-deep);">¥{shanyue.minMonthlyPrice}/月起 · 4 档套餐</span>
+          </div>
+          <p style="margin:8px 0;font-size:0.85rem;color:var(--tk-ink-body);">
+            全 IPLC 专线 1 倍倍率、晚高峰不限速；闪动 150GB (¥24) 与飞跃 300GB (¥44) 标注原生 IP 解锁流媒体及 ChatGPT / TikTok，另有 ¥96 / ¥180 年付月重置。
+          </p>
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:10px;">
+            <button type="button" class="tk-coupon-chip" data-copy-code={shanyue.discountCode}>
+              优惠码：{shanyue.discountCode} · 点击复制
+            </button>
+            <div style="display:flex;gap:8px;">
+              <a href="/airports/shanyue/" class="tk-btn tk-btn-sm tk-btn-outline">4 档规格</a>
+              <a href="/go/shanyue/" rel="sponsored noopener noreferrer" class="tk-btn tk-btn-sm tk-btn-amber">官网直达</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 区块 2：20 家核心机场可筛选索引卡池 + 3 家对比工作篮 -->
+  <section id="sec-deck" class="tk-section">
+    <div class="tk-container">
+      <div class="tk-sec-head">
+        <div>
+          <span class="tk-kicker">CORE 20 INDEX DECK</span>
+          <h2 class="tk-sec-title">核心 20 家机场档案卡池（锁定 1–20 序 · 支持勾选对比）</h2>
+          <p class="tk-sec-sub">勾选任意 2–3 张卡片即可拉起底部对比工作篮，横向比对单 GB 成本、周期口径与优惠码核验态。</p>
+        </div>
+        <a href="/airports/" class="tk-btn tk-btn-outline tk-btn-sm">查看全部档案 →</a>
+      </div>
+
+      <div id="tkCardDeck" class="tk-card-deck">
+        {cardRows.map(({ provider: p, plansCount, primary, metrics, hasLifetime, badge }) => {
+          const budgetBucket = p.minMonthlyPrice <= 18 ? 'low' : p.minMonthlyPrice <= 24 ? 'mid' : 'high';
+          const hasIplc = /IPLC|IEPL/i.test(p.lineTypeRaw);
+          const hasCoupon = p.discountVerificationStatus !== 'no_coupon';
+          return (
+            <article
+              class={`tk-index-card ${p.rankReference === 1 ? 'is-pinned-1' : p.rankReference === 7 ? 'is-pinned-7' : ''}`}
+              data-brand-id={p.id}
+              data-brand-name={p.name}
+              data-rank={p.rankReference}
+              data-budget={budgetBucket}
+              data-iplc={hasIplc ? '1' : '0'}
+              data-coupon={hasCoupon ? '1' : '0'}
+              data-lifetime={hasLifetime ? '1' : '0'}
+              data-min-price={`¥${p.minMonthlyPrice}`}
+              data-primary-gb={primary ? `${primary.dataGb}GB` : '-'}
+              data-unit-price={metrics ? `¥${metrics.costPerGb.toFixed(2)}/GB` : '-'}
+              data-line={p.lineTypeRaw}
+              data-code={p.discountCode && p.discountCode !== '-' ? p.discountCode : '无公开码'}
+            >
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;">
+                  <span class="tk-mono" style="font-size:0.76rem;font-weight:800;color:var(--tk-forest);">
+                    NO.{String(p.rankReference).padStart(2, '0')}
+                  </span>
+                  <label style="display:inline-flex;align-items:center;gap:4px;font-size:0.75rem;color:var(--tk-ink-muted);cursor:pointer;">
+                    <input type="checkbox" class="tk-compare-check" value={p.id} />
+                    <span>+ 对比</span>
+                  </label>
+                </div>
+
+                <h3 style="font-size:1.05rem;margin-bottom:4px;">
+                  <a href={`/airports/${p.id}/`} style="color:var(--tk-ink);">{p.name}</a>
+                </h3>
+                <div class="tk-mono" style="font-size:0.78rem;color:var(--tk-ink-muted);">
+                  {p.lineTypeRaw} · {p.protocols.join('/')}
+                </div>
+              </div>
+
+              <div style="padding:8px 10px;background:var(--tk-paper);border-radius:var(--tk-radius-sm);border:1px solid var(--tk-sand-deep);">
+                <div style="display:flex;justify-content:space-between;align-items:baseline;">
+                  <span style="font-size:0.78rem;color:var(--tk-ink-muted);">最低月付</span>
+                  <strong class="tk-mono" style="font-size:1.08rem;color:var(--tk-ink);">¥{p.minMonthlyPrice}</strong>
+                </div>
+                {primary && metrics && (
+                  <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:3px;font-size:0.76rem;">
+                    <span style="color:var(--tk-ink-muted);">主力 {primary.dataGb}GB</span>
+                    <span class="tk-mono" style="color:var(--tk-forest);font-weight:700;">≈ ¥{metrics.costPerGb.toFixed(2)}/GB</span>
+                  </div>
+                )}
+              </div>
+
+              <div style="display:grid;gap:8px;">
+                <span class={`tk-badge ${badge.toneClass}`} style="justify-content:center;">
+                  {p.discountCode && p.discountCode !== '-' ? `码 ${p.discountCode}` : '直购无码'} · {plansCount}档
+                </span>
+                <div style="display:flex;gap:6px;">
+                  <a href={`/airports/${p.id}/`} class="tk-btn tk-btn-sm tk-btn-outline" style="flex:1;">档案</a>
+                  <a href={`/go/${p.id}/`} rel="sponsored noopener noreferrer" class="tk-btn tk-btn-sm tk-btn-primary" style="flex:1;">直达</a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <!-- 区块 3：梯子库 6 大主题馆交互书架 (Shelf Tabs) -->
+  <section class="tk-section tk-section-sand">
+    <div class="tk-container">
+      <div class="tk-sec-head">
+        <div>
+          <span class="tk-kicker">SIX LIBRARY SHELVES · 250 PUBLISHED ARTICLES</span>
+          <h2 class="tk-sec-title">六大主题馆专题书架（按馆直达 250 篇全栈长文）</h2>
+          <p class="tk-sec-sub">全站 250 篇原创深度正文、代码配置与回滚步骤已按六大主题馆全量上线，可按馆或进入总目录浏览。</p>
+        </div>
+        <a href="/articles/" class="tk-btn tk-btn-outline tk-btn-sm">浏览全部 250 篇 →</a>
+      </div>
+
+      <div class="tk-shelf-tabs" role="tablist" aria-label="六大主题馆切换">
+        {LIBRARY_SHELVES.map((s, idx) => (
+          <button
+            type="button"
+            role="tab"
+            class={`tk-chip-btn ${idx === 0 ? 'is-active' : ''}`}
+            data-shelf-tab={s.code}
+            aria-selected={idx === 0 ? 'true' : 'false'}
+          >
+            {s.code} · {s.shortName} ({s.plannedArticles})
+          </button>
+        ))}
+      </div>
+
+      {LIBRARY_SHELVES.map((s, idx) => {
+        const sampleArticles = getPlannedArticlesByShelf(s.code).slice(0, 4);
+        const previewSvgId =
+          s.code === 'C1'
+            ? 'TK-SVG-01'
+            : s.code === 'C2'
+              ? 'TK-SVG-07'
+              : s.code === 'C3'
+                ? 'TK-SVG-13'
+                : s.code === 'C4'
+                  ? 'TK-SVG-19'
+                  : s.code === 'C5'
+                    ? 'TK-SVG-26'
+                    : 'TK-SVG-31';
+        return (
+          <div class={`tk-shelf-panel ${idx === 0 ? 'is-active' : ''}`} data-shelf-panel={s.code}>
+            <div class="tk-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+                <h3 style="font-size:1.15rem;">{s.code} · {s.name}</h3>
+                <a href={s.hubPath} class="tk-btn tk-btn-sm tk-btn-primary">打开本馆 ({s.plannedArticles} 篇)</a>
+              </div>
+              <p style="margin:0 0 14px;font-size:0.88rem;color:var(--tk-ink-muted);">{s.description}</p>
+              <div class="tk-article-list">
+                {sampleArticles.map((art) => (
+                  <div class="tk-article-row">
+                    <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;">
+                      <span class="tk-mono" style="font-size:0.74rem;color:var(--tk-forest);font-weight:700;">{art.id} · {art.searchIntent}</span>
+                      <span class="tk-badge is-forest">全文已上线</span>
+                    </div>
+                    <strong style="font-size:0.92rem;color:var(--tk-ink);">
+                      <a href={`/articles/${art.slug}/`} style="color:var(--tk-ink);">{art.title}</a>
+                    </strong>
+                    <div style="display:flex;justify-content:space-between;gap:8px;font-size:0.78rem;color:var(--tk-ink-muted);flex-wrap:wrap;">
+                      <span>主词：{art.primaryKeyword}</span>
+                      <a href={`/articles/${art.slug}/`} style="font-weight:700;color:var(--tk-forest);">阅读全文 →</a>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div class="tk-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
+              <div>
+                <div class="tk-mono" style="font-size:0.75rem;color:var(--tk-amber-deep);font-weight:700;margin-bottom:6px;">本馆配图与问答规模</div>
+                <p style="margin:0 0 10px;font-size:0.85rem;color:var(--tk-ink-body);">
+                  已接入 <strong>{s.plannedSvgs} 张</strong>原创技术 SVG 与 <strong>{s.plannedFaqs} 条</strong>非模板 FAQ，形成「图文+算价+排障」闭环。
+                </p>
+              </div>
+              <DiagramPreviewSvg diagramId={previewSvgId} />
+              <div style="display:flex;gap:8px;">
+                <a href={`/diagrams/?shelf=${s.code}`} class="tk-btn tk-btn-sm tk-btn-outline" style="flex:1;">全部图示 (36)</a>
+                <a href={`/faq/?shelf=${s.code}`} class="tk-btn tk-btn-sm tk-btn-outline" style="flex:1;">本馆 FAQ (96)</a>
+              </div>
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+
+  <!-- 区块 4：优惠码三态核验台 & 周期防坑标尺 -->
+  <section class="tk-section">
+    <div class="tk-container" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px;">
+      <div class="tk-card">
+        <span class="tk-kicker">THREE-STATE COUPON GUARD</span>
+        <h2 style="font-size:1.3rem;margin-bottom:8px;">20 家优惠码三态核验台账</h2>
+        <p style="font-size:0.88rem;color:var(--tk-ink-body);margin:0 0 14px;">
+          杜绝把“未实单码”吹成“全网独家折扣”。全站如实标注三种核验边界，点击可直达全量 20 家明细：
+        </p>
+        <div style="display:grid;gap:8px;">
+          <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:var(--tk-radius-sm);background:var(--tk-ok-soft);border:1px solid var(--tk-ok-border);">
+            <span><strong>快照已收录</strong>（#1 HQ66 · #7 shanyue 等）</span>
+            <strong class="tk-mono" style="color:var(--tk-ok);">{snapshotCount} 家</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:var(--tk-radius-sm);background:var(--tk-warn-soft);border:1px solid var(--tk-warn-border);">
+            <span><strong>补充待核销</strong>（#9 光速云 AMM 新人8折）</span>
+            <strong class="tk-mono" style="color:var(--tk-warn);">{pendingCount} 家</strong>
+          </div>
+          <div style="display:flex;justify-content:space-between;padding:10px 12px;border-radius:var(--tk-radius-sm);background:var(--tk-neutral-soft);border:1px solid var(--tk-neutral-border);">
+            <span><strong>无公开优惠码</strong>（#10–#15 官网原价直购）</span>
+            <strong class="tk-mono" style="color:var(--tk-neutral);">{noCouponCount} 家</strong>
+          </div>
+        </div>
+        <a href="/coupons/" class="tk-btn tk-btn-primary tk-btn-sm" style="margin-top:14px;">查看 20 家优惠核验台 →</a>
+      </div>
+
+      <div class="tk-card">
+        <span class="tk-kicker">BILLING SEMANTIC GUARD</span>
+        <h2 style="font-size:1.3rem;margin-bottom:8px;">61 款套餐周期口径防坑标尺</h2>
+        <p style="font-size:0.88rem;color:var(--tk-ink-body);margin:0 0 14px;">
+          购前先核对 <code class="tk-mono">dataPeriod</code>：年付不等于每月重置，别把 70GB 全年总额误看作每月 70GB。
+        </p>
+        <div style="display:grid;gap:10px;">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">
+              <span><strong>monthly_reset</strong>（月付+按月重置年付，如 ¥96/60G月 = 720G/年）</span>
+              <strong class="tk-mono">53 款</strong>
+            </div>
+            <div style="height:10px;background:var(--tk-sand);border-radius:99px;overflow:hidden;">
+              <div style="width:86.9%;height:100%;background:var(--tk-forest);"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">
+              <span><strong>annual_total</strong>（灵动云 ¥99/70G年 · 暮光 ¥109/70G年）</span>
+              <strong class="tk-mono" style="color:var(--tk-warn);">2 款 ⚠️</strong>
+            </div>
+            <div style="height:10px;background:var(--tk-sand);border-radius:99px;overflow:hidden;">
+              <div style="width:12%;height:100%;background:var(--tk-amber);"></div>
+            </div>
+          </div>
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-bottom:4px;">
+              <span><strong>lifetime_quota</strong>（一次性不限时流量包 120–180GB）</span>
+              <strong class="tk-mono">6 款</strong>
+            </div>
+            <div style="height:10px;background:var(--tk-sand);border-radius:99px;overflow:hidden;">
+              <div style="width:18%;height:100%;background:var(--tk-ink);"></div>
+            </div>
+          </div>
+        </div>
+        <a href="/pricing/" class="tk-btn tk-btn-amber tk-btn-sm" style="margin-top:14px;">进入 61 档单 GB 算价器 →</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 区块 5：高频场景问答手风琴预览 -->
+  <section class="tk-section tk-section-sand">
+    <div class="tk-container">
+      <div class="tk-sec-head">
+        <div>
+          <span class="tk-kicker">FAQ KNOWLEDGE BASE PREVIEW</span>
+          <h2 class="tk-sec-title">高频选型与工程问答抽样（全库 {ALL_FAQS.length} 条 · 每馆 96 条）</h2>
+          <p class="tk-sec-sub">覆盖套餐口径、优惠边界、Windows TUN、Reality/Hysteria 2、OpenWrt、DNS 死锁与 AI CLI 排障。</p>
+        </div>
+        <a href="/faq/" class="tk-btn tk-btn-primary tk-btn-sm">打开全部 576 条 FAQ →</a>
+      </div>
+
+      <div class="tk-faq-list" id="tkHomeFaqList">
+        {homeFaqHighlights.map((faq, idx) => (
+          <div class={`tk-faq-item ${idx === 0 ? 'is-open' : ''}`}>
+            <button type="button" class="tk-faq-btn" aria-expanded={idx === 0 ? 'true' : 'false'}>
+              <span><span class="tk-mono" style="color:var(--tk-forest);margin-right:8px;">[{faq.shelfCode} · {faq.id}]</span>{faq.question}</span>
+              <span class="tk-mono" aria-hidden="true">{idx === 0 ? '−' : '+'}</span>
+            </button>
+            <div class="tk-faq-body">
+              <p style="margin:10px 0;">{faq.answer}</p>
+              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:0.84rem;">
+                <a href={faq.relatedTargetHref} style="font-weight:700;">{faq.relatedTargetLabel}</a>
+                <a href={`/faq/?shelf=${faq.shelfCode}#${faq.id}`} style="font-weight:700;color:var(--tk-amber-deep);">进入 576 条问答库查看 →</a>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 底部浮动对比工作篮 -->
+  <div id="tkCompareTray" class="tk-compare-tray" role="region" aria-label="机场对比工作篮">
+    <div>
+      <strong style="font-size:0.9rem;">对比工作篮 (<span id="tkCompareCount">0</span>/3)</strong>
+      <div id="tkCompareSummary" class="tk-mono" style="font-size:0.78rem;color:#D6E0DA;margin-top:2px;"></div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+      <button type="button" id="tkCompareOpenModal" class="tk-btn tk-btn-sm tk-btn-amber">展开横向对比</button>
+      <button type="button" id="tkCompareClear" class="tk-btn tk-btn-sm tk-btn-outline">清空</button>
+    </div>
+  </div>
+
+  <dialog id="tkCompareModal" style="width:min(860px,94vw);border:1px solid var(--tk-line-strong);border-radius:12px;padding:20px;background:var(--tk-paper);color:var(--tk-ink);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+      <strong style="font-family:var(--tk-font-display);font-size:1.15rem;">已选机场横向对比表</strong>
+      <button type="button" id="tkCompareModalClose" class="tk-btn tk-btn-sm tk-btn-outline">关闭</button>
+    </div>
+    <div id="tkCompareTableBox" class="tk-table-wrap"></div>
+  </dialog>
+
+  <script is:inline>
+    (function () {
+      // 1. Copy coupon buttons
+      document.querySelectorAll('[data-copy-code]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var code = btn.getAttribute('data-copy-code') || '';
+          if (navigator.clipboard && code) {
+            navigator.clipboard.writeText(code).catch(function () {});
+          }
+          var orig = btn.textContent;
+          btn.textContent = '已复制：' + code;
+          setTimeout(function () { btn.textContent = orig; }, 1600);
+        });
+      });
+
+      // 2. Hero & Deck filter
+      var budgetSel = 'all';
+      var traitSel = 'all';
+      var cards = Array.prototype.slice.call(document.querySelectorAll('#tkCardDeck .tk-index-card'));
+      var countEl = document.getElementById('tkHeroMatchCount');
+
+      function applyDeckFilter() {
+        var shown = 0;
+        cards.forEach(function (c) {
+          var bOk = budgetSel === 'all' || c.getAttribute('data-budget') === budgetSel;
+          var tOk = traitSel === 'all' ||
+            (traitSel === 'iplc' && c.getAttribute('data-iplc') === '1') ||
+            (traitSel === 'coupon' && c.getAttribute('data-coupon') === '1') ||
+            (traitSel === 'lifetime' && c.getAttribute('data-lifetime') === '1');
+          var ok = bOk && tOk;
+          c.style.display = ok ? 'flex' : 'none';
+          if (ok) shown++;
+        });
+        if (countEl) countEl.textContent = '当前匹配：' + shown + ' / 20 家品牌';
+      }
+
+      document.querySelectorAll('[data-budget]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-budget]').forEach(function (x) { x.classList.remove('is-active'); });
+          b.classList.add('is-active');
+          budgetSel = b.getAttribute('data-budget') || 'all';
+          applyDeckFilter();
+        });
+      });
+      document.querySelectorAll('[data-trait]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-trait]').forEach(function (x) { x.classList.remove('is-active'); });
+          b.classList.add('is-active');
+          traitSel = b.getAttribute('data-trait') || 'all';
+          applyDeckFilter();
+        });
+      });
+
+      // 3. Compare tray
+      var selected = [];
+      var tray = document.getElementById('tkCompareTray');
+      var cntSpan = document.getElementById('tkCompareCount');
+      var sumDiv = document.getElementById('tkCompareSummary');
+      var modal = document.getElementById('tkCompareModal');
+      var modalBox = document.getElementById('tkCompareTableBox');
+
+      function refreshTray() {
+        if (!tray || !cntSpan || !sumDiv) return;
+        cntSpan.textContent = String(selected.length);
+        tray.classList.toggle('is-visible', selected.length > 0);
+        sumDiv.textContent = selected.map(function (c) {
+          return '#' + c.getAttribute('data-rank') + ' ' + c.getAttribute('data-brand-name') + ' (' + c.getAttribute('data-min-price') + ')';
+        }).join('  |  ');
+      }
+
+      document.querySelectorAll('.tk-compare-check').forEach(function (chk) {
+        chk.addEventListener('change', function () {
+          var card = chk.closest('.tk-index-card');
+          if (!card) return;
+          if (chk.checked) {
+            if (selected.length >= 3) {
+              chk.checked = false;
+              return;
+            }
+            selected.push(card);
+          } else {
+            selected = selected.filter(function (x) { return x !== card; });
+          }
+          refreshTray();
+        });
+      });
+
+      var clrBtn = document.getElementById('tkCompareClear');
+      if (clrBtn) clrBtn.addEventListener('click', function () {
+        selected = [];
+        document.querySelectorAll('.tk-compare-check').forEach(function (x) { x.checked = false; });
+        refreshTray();
+      });
+
+      var openModalBtn = document.getElementById('tkCompareOpenModal');
+      var closeModalBtn = document.getElementById('tkCompareModalClose');
+      if (openModalBtn && modal && modalBox) {
+        openModalBtn.addEventListener('click', function () {
+          if (!selected.length) return;
+          var tbl = document.createElement('table');
+          tbl.className = 'tk-table';
+          var thead = document.createElement('thead');
+          var hr = document.createElement('tr');
+          ['指标', ...selected.map(function (c) { return '#' + c.getAttribute('data-rank') + ' ' + c.getAttribute('data-brand-name'); })].forEach(function (txt) {
+            var th = document.createElement('th');
+            th.textContent = txt;
+            hr.appendChild(th);
+          });
+          thead.appendChild(hr);
+          tbl.appendChild(thead);
+          var tbody = document.createElement('tbody');
+          var rows = [
+            ['最低月付', 'data-min-price'],
+            ['主力月配额', 'data-primary-gb'],
+            ['折合单 GB', 'data-unit-price'],
+            ['线路架构', 'data-line'],
+            ['优惠码', 'data-code'],
+          ];
+          rows.forEach(function (pair) {
+            var tr = document.createElement('tr');
+            var td0 = document.createElement('td');
+            td0.textContent = pair[0];
+            td0.style.fontWeight = '700';
+            tr.appendChild(td0);
+            selected.forEach(function (c) {
+              var td = document.createElement('td');
+              td.className = 'tk-mono';
+              td.textContent = c.getAttribute(pair[1]) || '-';
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+          tbl.appendChild(tbody);
+          modalBox.innerHTML = '';
+          modalBox.appendChild(tbl);
+          if (typeof modal.showModal === 'function') modal.showModal();
+        });
+      }
+      if (closeModalBtn && modal) {
+        closeModalBtn.addEventListener('click', function () { modal.close(); });
+      }
+
+      // 4. Shelf tabs
+      document.querySelectorAll('[data-shelf-tab]').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          var code = tab.getAttribute('data-shelf-tab');
+          document.querySelectorAll('[data-shelf-tab]').forEach(function (t) {
+            var act = t.getAttribute('data-shelf-tab') === code;
+            t.classList.toggle('is-active', act);
+            t.setAttribute('aria-selected', act ? 'true' : 'false');
+          });
+          document.querySelectorAll('[data-shelf-panel]').forEach(function (p) {
+            p.classList.toggle('is-active', p.getAttribute('data-shelf-panel') === code);
+          });
+        });
+      });
+
+      // 5. Home FAQ accordions
+      document.querySelectorAll('#tkHomeFaqList .tk-faq-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = btn.closest('.tk-faq-item');
+          if (!item) return;
+          var open = !item.classList.contains('is-open');
+          item.classList.toggle('is-open', open);
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          var icon = btn.querySelector('span[aria-hidden]');
+          if (icon) icon.textContent = open ? '−' : '+';
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "梯子库 (2027tiziku.blog)",
+  "phase": "TASK 01-R",
+  "verifiedAt": "2026-12-10T15:51:44.162Z",
+  "command": "node D:\\公司赞助\\2027tiziku.blog\\planning\\verify-task01-planning.mjs",
+  "exitCode": 0,
+  "directoryIsolation": {
+    "targetDir": "D:\\公司赞助\\2027tiziku.blog",
+    "rootEntries": [
+      "planning"
+    ],
+    "task02Started": false,
+    "historicalProjectsModified": false
+  },
+  "executedAndPassed": {
+    "deliverablesVerifiedCount": 13,
+    "upstreamCoreJsonSha256": {
+      "providers.json": {
+        "bytes": 31667,
+        "sha256": "35367b560471f5e4e500e6ba906b80ce190346cf18d13249c61124a31588a5bd",
+        "matched": true
+      },
+      "plans.json": {
+        "bytes": 21450,
+        "sha256": "cf72bdaee894476cb9eca2879a3502976185156f4e5243441ededd051a42c56c",
+        "matched": true
+      },
+      "aff-links.json": {
+        "bytes": 16828,
+        "sha256": "e593e35b51b8c0d49b575286a00162cdeca4faad980a0b9ebc33d8c6744881b7",
+        "matched": true
+      },
+      "raw-aff-links.json": {
+        "bytes": 27412,
+        "sha256": "ec889b8f51d95075d44b7a612da729d10909292bdf76cd8897856ecb8f745f8e",
+        "matched": true
+      },
+      "coupons.json": {
+        "bytes": 11852,
+        "sha256": "db00209d66a57aa35f92df6075d873e06bd8b554ae87925e265986dcdd656846",
+        "matched": true
+      },
+      "data-issues-ledger.json": {
+        "bytes": 8679,
+        "sha256": "88b19bdb7c8b507159a8a20e5065b7e170a07dd7389fb2500406b2a9305471f1",
+        "matched": true
+      }
+    },
+    "coreProvidersCount": 20,
+    "rank1Brand": "huanqiuti",
+    "rank7Brand": "shanyue",
+    "shanyueCoupon": "shanyue",
+    "shanyueAffUrl": "https://pps123.flashleapaff.com/#/?code=bXTk7wDp",
+    "shanyuePlansCount": 4,
+    "totalPlansCount": 61,
+    "guangsuyunCouponLock": {
+      "code": "AMM",
+      "status": "recorded_pending_checkout"
+    },
+    "articlesPlannedCount": 250,
+    "shelfCounts": {
+      "C1": 42,
+      "C2": 44,
+      "C3": 42,
+      "C4": 40,
+      "C5": 40,
+      "C6": 42
+    },
+    "internalMaxTitleSimilarity": 0.2353,
+    "internalMaxDepthPlanSimilarity": 0.2475,
+    "historicalTitleCorpusSize": 1062,
+    "historicalExactTitleDuplicates": 0,
+    "historicalMaxTitleSimilarity": 0.5397,
+    "historicalKeywordCollisions": 0,
+    "historicalSlugCollisions": 0,
+    "faqPlannedCount": 576,
+    "svgPlannedCount": 36,
+    "footerPolicyDocumented": true
+  },
+  "executedAndFailed": [],
+  "notYetExecuted": [
+    "astro check && tsc --noEmit (TASK 02)",
+    "npm.cmd run build static dist/ generation (TASK 02)",
+    "HTTP 200 verification across all 250 article pages (TASK 04/05)",
+    "Real Chrome CDP 360px/390px/768px/1440px viewport QA & screenshots (TASK 03/05)",
+    "Live HTTP/DOM test of 576 FAQs search/filter/expand/collapse & bidirectional nav (TASK 04/05)",
+    "HTTP 200 verification of /sitemap.xml, /rss.xml, /llms.txt, /robots.txt & footer DOM exclusion audit (TASK 02/05)",
+    "Dist SEO, Canonical, JSON-LD, internal links, cross-site body similarity & security audit (TASK 05)",
+    "Offline preview click-through test (TASK 05)"
+  ],
+  "needsHumanVerification": [
+    "闪跃 (shanyue) 官网 4 款套餐独立原始 PNG/JPG 截图归档（本机图库未见独立原图文件）",
+    "环球梯 (huanqiuti) 图库 11-12 档官网截图与核心快照 2 档代表套餐的呈现范围确认",
+    "光速云 (guangsuyun) 优惠码 AMM（新人注册 8 折）官网结账页实单抵扣验证",
+    "20 家核心品牌动态测速、延迟、丢包与 AI/流媒体实时解锁率实测",
+    "250 个主关键词外部商业月搜索量 (MSV) 与竞争度 (KD)（待上线后通过 GSC/Bing 校准）"
+  ]
+}

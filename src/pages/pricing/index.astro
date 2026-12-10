@@ -1,0 +1,187 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { CORE_PLANS, CORE_PROVIDERS, computePlanMetrics } from '@/lib/core-data';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+
+const providerMap = new Map(CORE_PROVIDERS.map((p) => [p.id, p]));
+
+const enrichedPlans = CORE_PLANS.map((pl) => {
+  const brand = providerMap.get(pl.brandId)!;
+  const metrics = computePlanMetrics(pl, 1);
+  return { pl, brand, metrics };
+}).sort((a, b) => a.brand.rankReference - b.brand.rankReference || a.pl.price - b.pl.price);
+
+const breadcrumb = buildBreadcrumbJsonLd([
+  { name: '首页', path: '/' },
+  { name: '61 款套餐算价台', path: '/pricing/' },
+]);
+---
+<BaseLayout
+  title="61 款套餐与单 GB 倍率算价台"
+  description="覆盖梯子库全部 20 家核心品牌 61 款锁定套餐的单 GB 实时算价与周期口径对照，支持 1×/1.5×/2×/3× 倍率损耗折算及 annual_total 年付排雷。"
+  path="/pricing/"
+  jsonLd={breadcrumb}
+>
+  <section class="tk-section">
+    <div class="tk-container">
+      <div class="tk-sec-head">
+        <div>
+          <span class="tk-kicker">61 LOCKED PLANS · LIVE UNIT COST WORKBENCH</span>
+          <h1 class="tk-sec-title">61 款套餐全景比对与单 GB 倍率算价台</h1>
+          <p class="tk-sec-sub">自由调节节点流量倍率（1× / 1.5× / 2× / 3×）与周期过滤器，实时换算所有套餐的真实有效单 GB 价格。</p>
+        </div>
+        <a href="/coupons/" class="tk-btn tk-btn-outline tk-btn-sm">核对优惠码状态 →</a>
+      </div>
+
+      <!-- 实时交互算价控制条 -->
+      <div class="tk-card" style="margin-bottom:20px;">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;align-items:end;">
+          <div>
+            <label for="tkMultSelect" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;">
+              假设平均节点倍率（默认 1× 原价）：
+            </label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" id="tkMultBtns">
+              <button type="button" class="tk-chip-btn is-active" data-mult="1">1× 标准</button>
+              <button type="button" class="tk-chip-btn" data-mult="1.5">1.5× 轻折</button>
+              <button type="button" class="tk-chip-btn" data-mult="2">2× 专线</button>
+              <button type="button" class="tk-chip-btn" data-mult="3">3× 高耗</button>
+            </div>
+          </div>
+
+          <div>
+            <div style="font-size:0.82rem;font-weight:700;margin-bottom:6px;">按重置周期语义筛选：</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;" id="tkPeriodBtns">
+              <button type="button" class="tk-chip-btn is-active" data-dp="all">全部 (61)</button>
+              <button type="button" class="tk-chip-btn" data-dp="monthly_reset">按月重置 (53)</button>
+              <button type="button" class="tk-chip-btn" data-dp="annual_total">整年总量 (2 ⚠️)</button>
+              <button type="button" class="tk-chip-btn" data-dp="lifetime_quota">不限时包 (6)</button>
+            </div>
+          </div>
+
+          <div>
+            <label for="tkSortSelect" style="display:block;font-size:0.82rem;font-weight:700;margin-bottom:6px;">排序方式：</label>
+            <select id="tkSortSelect" style="width:100%;height:36px;padding:0 10px;border-radius:var(--tk-radius-sm);border:1px solid var(--tk-line-strong);background:var(--tk-paper);font-family:var(--tk-font-sans);">
+              <option value="rank">按品牌锁定排名 (#1 → #20)</option>
+              <option value="price_asc">按总标价从低到高 (¥)</option>
+              <option value="gb_asc">按有效单 GB 成本从低到高</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- 周期防坑横幅 -->
+      <div id="billing-guard" class="tk-card" style="margin-bottom:20px;background:var(--tk-amber-soft);border-color:var(--tk-amber-ring);">
+        <strong style="color:var(--tk-amber-deep);">⚠️ 口径强制提示：</strong>
+        <span style="font-size:0.88rem;color:var(--tk-ink-body);">
+          核心库内 <code class="tk-mono">lingdongyun-annual-70g-year</code>（灵动云 ¥99/70GB/年）与 <code class="tk-mono">muguangjiasu-annual-70g-year</code>（暮光加速 ¥109/70GB/年）属于 <strong>整年一次性总量 (annual_total)</strong>，每月均值仅约 5.83GB；而环球梯、闪跃等 ¥96/年 60GB/月 属于 <strong>按月重置 (monthly_reset)</strong>，全年累计达 720GB。快狸 30~50GB 区间按保守下限 30GB 计算单 GB 成本。
+        </span>
+      </div>
+
+      <div class="tk-table-wrap">
+        <table class="tk-table" id="tkPlansTable">
+          <thead>
+            <tr>
+              <th>排名 · 品牌</th>
+              <th>套餐名称</th>
+              <th>周期口径</th>
+              <th>标价 (CNY)</th>
+              <th>原始配额</th>
+              <th>倍率后有效配额</th>
+              <th>有效单 GB 成本</th>
+              <th>备注</th>
+            </tr>
+          </thead>
+          <tbody>
+            {enrichedPlans.map(({ pl, brand, metrics }) => (
+              <tr
+                data-rank={brand.rankReference}
+                data-price={pl.price}
+                data-total-gb={metrics.totalPeriodQuotaGb}
+                data-dp={pl.dataPeriod}
+                data-cost1={metrics.costPerGb}
+              >
+                <td>
+                  <span class="tk-mono" style="color:var(--tk-forest);font-weight:700;">#{brand.rankReference}</span>
+                  {' '}
+                  <a href={`/airports/${brand.id}/`}><strong>{brand.name}</strong></a>
+                </td>
+                <td>{pl.name}</td>
+                <td>
+                  <span class={`tk-badge ${pl.dataPeriod === 'annual_total' ? 'is-warn' : pl.dataPeriod === 'lifetime_quota' ? 'is-amber' : 'is-ok'}`}>
+                    {metrics.periodLabel}
+                  </span>
+                </td>
+                <td class="tk-mono"><strong>¥{pl.price}</strong></td>
+                <td class="tk-mono">{metrics.quotaBadge}</td>
+                <td class="tk-mono js-eff-gb">{metrics.effectiveQuotaAfterMultiplierGb} GB</td>
+                <td class="tk-mono js-unit-cost" style="font-weight:700;color:var(--tk-forest);">¥{metrics.costPerGb.toFixed(3)}/GB</td>
+                <td style="font-size:0.8rem;color:var(--tk-ink-muted);">{pl.note || '-'}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var mult = 1;
+      var dpFilter = 'all';
+      var tbody = document.querySelector('#tkPlansTable tbody');
+      var rows = tbody ? Array.prototype.slice.call(tbody.querySelectorAll('tr')) : [];
+
+      function updateTable() {
+        rows.forEach(function (tr) {
+          var totalGb = Number(tr.getAttribute('data-total-gb') || '1');
+          var price = Number(tr.getAttribute('data-price') || '0');
+          var effGb = totalGb / mult;
+          var unitCost = effGb > 0 ? price / effGb : 0;
+          var effCell = tr.querySelector('.js-eff-gb');
+          var costCell = tr.querySelector('.js-unit-cost');
+          if (effCell) effCell.textContent = effGb.toFixed(1) + ' GB';
+          if (costCell) costCell.textContent = '¥' + unitCost.toFixed(3) + '/GB';
+
+          var dp = tr.getAttribute('data-dp');
+          tr.style.display = (dpFilter === 'all' || dp === dpFilter) ? '' : 'none';
+        });
+      }
+
+      document.querySelectorAll('[data-mult]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-mult]').forEach(function (x) { x.classList.remove('is-active'); });
+          b.classList.add('is-active');
+          mult = Number(b.getAttribute('data-mult') || '1');
+          updateTable();
+        });
+      });
+
+      document.querySelectorAll('[data-dp]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-dp]').forEach(function (x) { x.classList.remove('is-active'); });
+          b.classList.add('is-active');
+          dpFilter = b.getAttribute('data-dp') || 'all';
+          updateTable();
+        });
+      });
+
+      var sortSel = document.getElementById('tkSortSelect');
+      if (sortSel && tbody) {
+        sortSel.addEventListener('change', function () {
+          var mode = sortSel.value;
+          var sorted = rows.slice().sort(function (a, b) {
+            if (mode === 'price_asc') {
+              return Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'));
+            }
+            if (mode === 'gb_asc') {
+              return Number(a.getAttribute('data-cost1')) - Number(b.getAttribute('data-cost1'));
+            }
+            return Number(a.getAttribute('data-rank')) - Number(b.getAttribute('data-rank')) ||
+              Number(a.getAttribute('data-price')) - Number(b.getAttribute('data-price'));
+          });
+          sorted.forEach(function (r) { tbody.appendChild(r); });
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,139 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DiagramPreviewSvg from '@/components/DiagramPreviewSvg.astro';
+import { LIBRARY_SHELVES, getPlannedArticlesByShelf, type ShelfMeta } from '@/lib/shelves';
+import { getSvgsByShelf } from '@/data/svgs';
+import { getFaqsByShelf } from '@/data/faqs';
+import { ALL_ARTICLES } from '@/data/articles';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+
+export function getStaticPaths() {
+  return LIBRARY_SHELVES.map((shelf) => ({
+    params: { shelf: shelf.slug },
+    props: { shelf },
+  }));
+}
+
+interface Props {
+  shelf: ShelfMeta;
+}
+
+const { shelf } = Astro.props;
+const shelfArticles = getPlannedArticlesByShelf(shelf.code);
+const shelfDiagrams = getSvgsByShelf(shelf.code);
+const shelfFaqs = getFaqsByShelf(shelf.code);
+const articleById = new Map(ALL_ARTICLES.map((a) => [a.id, a]));
+
+const breadcrumb = buildBreadcrumbJsonLd([
+  { name: '首页', path: '/' },
+  { name: '六大专题文库', path: '/library/' },
+  { name: `${shelf.code} ${shelf.name}`, path: shelf.hubPath },
+]);
+---
+<BaseLayout
+  title={`${shelf.code} · ${shelf.name}（${shelfArticles.length} 篇专题 + ${shelfDiagrams.length} 张 SVG + ${shelfFaqs.length} 条 FAQ）`}
+  description={`${shelf.description} 本馆完整接入 ${shelfArticles.length} 篇工程长文、${shelfDiagrams.length} 张原创技术 SVG 与 ${shelfFaqs.length} 条 FAQ 知识库。`}
+  path={shelf.hubPath}
+  jsonLd={breadcrumb}
+>
+  <section class="tk-section">
+    <div class="tk-container">
+      <nav aria-label="面包屑导航" style="font-size:0.84rem;color:var(--tk-ink-muted);margin-bottom:14px;">
+        <a href="/">首页</a> / <a href="/library/">专题文库</a> / <strong>{shelf.code} · {shelf.name}</strong>
+      </nav>
+
+      <div class="tk-card" style="margin-bottom:22px;border-left:5px solid var(--tk-forest);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;">
+          <div>
+            <span class="tk-badge is-forest">{shelf.code} · {shelf.tagline}</span>
+            <h1 style="font-size:1.75rem;margin:8px 0;">{shelf.name}</h1>
+            <p style="margin:0;color:var(--tk-ink-body);max-width:74ch;">{shelf.description}</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a href={`/faq/?shelf=${shelf.code}`} class="tk-btn tk-btn-sm tk-btn-primary">浏览本馆 {shelfFaqs.length} 条 FAQ →</a>
+            <a href={`/diagrams/?shelf=${shelf.code}`} class="tk-btn tk-btn-sm tk-btn-outline">本馆 {shelfDiagrams.length} 张 SVG</a>
+            <a href="/articles/" class="tk-btn tk-btn-sm tk-btn-outline">全部 250 篇目录</a>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-bottom:26px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <h2 style="font-size:1.25rem;margin:0;">本馆全部 {shelfDiagrams.length} 张原创技术 SVG 图示</h2>
+          <a href={`/diagrams/?shelf=${shelf.code}`} style="font-size:0.84rem;font-weight:700;">进入 SVG 全库 →</a>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;">
+          {shelfDiagrams.map((diag) => {
+            const art = articleById.get(diag.articleId);
+            return (
+              <article class="tk-card" style="display:flex;flex-direction:column;gap:8px;">
+                <div style="display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;">
+                  <span class="tk-badge is-forest">{diag.id}</span>
+                  <span class="tk-mono" style="font-size:0.74rem;color:var(--tk-ink-muted);">{diag.structureType}</span>
+                </div>
+                <h3 style="font-size:0.96rem;margin:0;">{diag.title}</h3>
+                <DiagramPreviewSvg diagramId={diag.id} />
+                {art && (
+                  <a href={`/articles/${art.slug}/`} style="font-size:0.82rem;font-weight:700;">
+                    阅读配套正文 {art.id} →
+                  </a>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      </div>
+
+      <div style="margin-bottom:24px;">
+        <h2 style="font-size:1.25rem;margin-bottom:12px;">本馆全部已发布文章列表（共 {shelfArticles.length} 篇）</h2>
+        <div class="tk-article-list">
+          {shelfArticles.map((a) => (
+            <article class="tk-article-row">
+              <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center;">
+                <span class="tk-mono" style="font-size:0.78rem;color:var(--tk-forest);font-weight:700;">
+                  {a.id} · /articles/{a.slug}/
+                </span>
+                <span class="tk-badge is-forest">已发布全文</span>
+              </div>
+              <h3 style="font-size:1rem;">
+                <a href={`/articles/${a.slug}/`} style="color:var(--tk-ink);">{a.title}</a>
+              </h3>
+              <div style="font-size:0.82rem;color:var(--tk-ink-muted);">
+                <strong>搜索意图：</strong>{a.searchIntent} · <strong>主关键词：</strong><code class="tk-mono">{a.primaryKeyword}</code>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.8rem;color:var(--tk-ink-body);">
+                <span><strong>深度与验证规划：</strong>{a.depthPlan}（验证：{a.techVerifyMethod}）</span>
+                <a href={`/articles/${a.slug}/`} style="font-weight:700;color:var(--tk-forest);">进入正文与配置 →</a>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+          <h2 style="font-size:1.2rem;margin:0;">本馆核心 FAQ 精选预览（共 {shelfFaqs.length} 条，展示前 8 条）</h2>
+          <a href={`/faq/?shelf=${shelf.code}`} class="tk-btn tk-btn-sm tk-btn-primary">打开全部 {shelfFaqs.length} 条问答 →</a>
+        </div>
+        <div class="tk-faq-list">
+          {shelfFaqs.slice(0, 8).map((faq) => (
+            <div class="tk-faq-item is-open">
+              <div style="padding:12px 16px;">
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+                  <span class="tk-badge is-forest">{faq.id}</span>
+                  <span class="tk-badge is-muted">{faq.categoryLabel}</span>
+                </div>
+                <strong style="display:block;margin-bottom:6px;">{faq.question}</strong>
+                <p style="margin:0 0 8px;font-size:0.88rem;">{faq.answer}</p>
+                <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:0.82rem;">
+                  <a href={faq.relatedTargetHref} style="font-weight:700;">{faq.relatedTargetLabel}</a>
+                  <a href={`/faq/?shelf=${shelf.code}#${faq.id}`} style="font-weight:700;color:var(--tk-amber-deep);">定位 {faq.id} →</a>
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

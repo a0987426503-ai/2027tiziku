@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "梯子库 (2027tiziku.blog)",
+  "importMode": "read_only_core_20_snapshot",
+  "lockedAt": "2026-12-10T15:57:12.327Z",
+  "officialProvidersCount": 20,
+  "plansCount": 61,
+  "flagshipRank1Id": "huanqiuti",
+  "shanyueRankLock": 7,
+  "shanyueCouponLock": "shanyue",
+  "shanyuePlansCount": 4,
+  "shanyueLockedAffUrl": "https://pps123.flashleapaff.com/#/?code=bXTk7wDp",
+  "guangsuyunCouponLock": {
+    "code": "AMM",
+    "benefit": "新人注册8折",
+    "verificationStatus": "recorded_pending_checkout"
+  },
+  "excludedCandidatePoolCount": 3,
+  "checksums": {
+    "providers.json": {
+      "file": "src/data/core/providers.json",
+      "sha256": "35367b560471f5e4e500e6ba906b80ce190346cf18d13249c61124a31588a5bd",
+      "bytes": 31667
+    },
+    "plans.json": {
+      "file": "src/data/core/plans.json",
+      "sha256": "cf72bdaee894476cb9eca2879a3502976185156f4e5243441ededd051a42c56c",
+      "bytes": 21450
+    },
+    "aff-links.json": {
+      "file": "src/data/core/aff-links.json",
+      "sha256": "e593e35b51b8c0d49b575286a00162cdeca4faad980a0b9ebc33d8c6744881b7",
+      "bytes": 16828
+    },
+    "raw-aff-links.json": {
+      "file": "src/data/core/raw-aff-links.json",
+      "sha256": "ec889b8f51d95075d44b7a612da729d10909292bdf76cd8897856ecb8f745f8e",
+      "bytes": 27412
+    },
+    "coupons.json": {
+      "file": "src/data/core/coupons.json",
+      "sha256": "db00209d66a57aa35f92df6075d873e06bd8b554ae87925e265986dcdd656846",
+      "bytes": 11852
+    },
+    "data-issues-ledger.json": {
+      "file": "src/data/core/data-issues-ledger.json",
+      "sha256": "88b19bdb7c8b507159a8a20e5065b7e170a07dd7389fb2500406b2a9305471f1",
+      "bytes": 8679
+    }
+  }
+}

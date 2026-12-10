@@ -1,0 +1,1226 @@
+/* ==========================================================================
+   梯子库 (2027tiziku.blog) — 核心组件与响应式布局样式表
+   ========================================================================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 16px;
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--tk-paper);
+  color: var(--tk-ink-body);
+  font-family: var(--tk-font-sans);
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+a {
+  color: var(--tk-forest);
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--tk-forest-hover);
+  text-decoration: underline;
+}
+
+h1, h2, h3, h4 {
+  color: var(--tk-ink);
+  margin: 0;
+  line-height: 1.28;
+}
+
+h1, h2 {
+  font-family: var(--tk-font-display);
+  letter-spacing: -0.01em;
+}
+
+.tk-mono {
+  font-family: var(--tk-font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tk-container {
+  width: 100%;
+  max-width: var(--tk-container-max);
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.tk-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 999;
+  padding: 8px 14px;
+  background: var(--tk-forest);
+  color: #fff;
+  border-radius: var(--tk-radius-sm);
+  font-weight: 700;
+}
+
+.tk-skip-link:focus {
+  left: 12px;
+}
+
+/* ---------------- 1. 桌面双层命令导航 & 移动端顶栏 ---------------- */
+.tk-header {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  background: rgba(251, 249, 245, 0.96);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--tk-line);
+}
+
+.tk-topbar {
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.tk-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--tk-ink);
+  text-decoration: none !important;
+  flex-shrink: 0;
+}
+
+.tk-brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+
+.tk-brand-name {
+  font-family: var(--tk-font-display);
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--tk-ink);
+}
+
+.tk-brand-domain {
+  font-family: var(--tk-font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.06em;
+  color: var(--tk-forest);
+  font-weight: 700;
+}
+
+/* 命令式快捷搜索框 */
+.tk-cmd-wrap {
+  position: relative;
+  flex: 1 1 320px;
+  max-width: 440px;
+}
+
+.tk-cmd-form {
+  display: flex;
+  align-items: center;
+  background: var(--tk-card);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-pill);
+  padding: 0 12px;
+  height: 38px;
+  gap: 8px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.tk-cmd-form:focus-within {
+  border-color: var(--tk-forest);
+  box-shadow: 0 0 0 3px var(--tk-forest-soft);
+}
+
+.tk-cmd-input {
+  border: none;
+  background: transparent;
+  width: 100%;
+  font-size: 0.875rem;
+  color: var(--tk-ink);
+  outline: none;
+  font-family: var(--tk-font-sans);
+}
+
+.tk-cmd-kbd {
+  font-family: var(--tk-font-mono);
+  font-size: 0.72rem;
+  padding: 2px 6px;
+  background: var(--tk-sand);
+  border: 1px solid var(--tk-line);
+  border-radius: 4px;
+  color: var(--tk-ink-muted);
+  flex-shrink: 0;
+}
+
+.tk-cmd-dropdown {
+  position: absolute;
+  top: 44px;
+  left: 0;
+  right: 0;
+  background: var(--tk-card);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  box-shadow: var(--tk-shadow-float);
+  z-index: 90;
+  overflow: hidden;
+  display: none;
+}
+
+.tk-cmd-dropdown.is-open {
+  display: block;
+}
+
+.tk-cmd-match {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 12px;
+  font-size: 0.84rem;
+  color: var(--tk-ink);
+  border-bottom: 1px solid var(--tk-sand);
+  text-decoration: none !important;
+}
+
+.tk-cmd-match:hover {
+  background: var(--tk-forest-soft);
+}
+
+.tk-cmd-match-type {
+  font-family: var(--tk-font-mono);
+  font-size: 0.7rem;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--tk-sand);
+  color: var(--tk-ink-muted);
+  flex-shrink: 0;
+}
+
+/* 4 枚精简直链 */
+.tk-primary-nav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.tk-nav-link {
+  padding: 7px 13px;
+  border-radius: var(--tk-radius-pill);
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--tk-ink);
+  text-decoration: none !important;
+  transition: background 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.tk-nav-link:hover {
+  background: var(--tk-sand);
+  color: var(--tk-forest);
+}
+
+.tk-nav-link.is-active {
+  background: var(--tk-forest);
+  color: #FFFFFF;
+}
+
+/* 第二行快选胶囊带 */
+.tk-ribbon-wrap {
+  background: var(--tk-sand);
+  border-bottom: 1px solid var(--tk-line);
+}
+
+.tk-ribbon {
+  height: 42px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.tk-ribbon::-webkit-scrollbar {
+  display: none;
+}
+
+.tk-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: var(--tk-radius-pill);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none !important;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-card);
+  color: var(--tk-ink-body);
+  transition: all 0.15s ease;
+}
+
+.tk-pill:hover {
+  border-color: var(--tk-forest);
+  color: var(--tk-forest);
+}
+
+.tk-pill.is-amber {
+  background: var(--tk-amber-soft);
+  border-color: var(--tk-amber-ring);
+  color: var(--tk-amber-deep);
+}
+
+.tk-pill.is-forest {
+  background: var(--tk-forest-soft);
+  border-color: var(--tk-forest-ring);
+  color: var(--tk-forest);
+}
+
+/* 移动端顶部按钮与底部 App Tab Bar */
+.tk-mobile-actions {
+  display: none;
+  align-items: center;
+  gap: 8px;
+}
+
+.tk-icon-btn {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--tk-radius-sm);
+  border: 1px solid var(--tk-line-strong);
+  background: var(--tk-card);
+  color: var(--tk-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+  text-decoration: none !important;
+}
+
+.tk-bottom-bar {
+  display: none;
+}
+
+.tk-sheet-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 36, 30, 0.55);
+  z-index: 120;
+}
+
+.tk-sheet-backdrop.is-open {
+  display: block;
+}
+
+.tk-bottom-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 82vh;
+  overflow-y: auto;
+  background: var(--tk-paper);
+  border-top-left-radius: 18px;
+  border-top-right-radius: 18px;
+  border-top: 2px solid var(--tk-forest);
+  padding: 18px 18px calc(24px + env(safe-area-inset-bottom));
+  box-shadow: var(--tk-shadow-float);
+  z-index: 130;
+  transform: translateY(105%);
+  transition: transform 0.22s ease;
+}
+
+.tk-bottom-sheet.is-open {
+  transform: translateY(0);
+}
+
+/* ---------------- 2. 通用卡片、按钮与徽章 ---------------- */
+.tk-section {
+  padding: 40px 0;
+}
+
+.tk-section-sand {
+  background: var(--tk-sand);
+  border-top: 1px solid var(--tk-line);
+  border-bottom: 1px solid var(--tk-line);
+}
+
+.tk-sec-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.tk-kicker {
+  display: inline-block;
+  font-family: var(--tk-font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--tk-amber-deep);
+  background: var(--tk-amber-soft);
+  border: 1px solid var(--tk-amber-ring);
+  padding: 2px 8px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+}
+
+.tk-sec-title {
+  font-size: 1.65rem;
+}
+
+.tk-sec-sub {
+  margin: 6px 0 0;
+  font-size: 0.94rem;
+  color: var(--tk-ink-muted);
+}
+
+.tk-card {
+  background: var(--tk-card);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-md);
+  box-shadow: var(--tk-shadow-card);
+  padding: 18px;
+}
+
+.tk-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--tk-radius-sm);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
+  text-decoration: none !important;
+  transition: all 0.15s ease;
+}
+
+.tk-btn-sm {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 0.8rem;
+}
+
+.tk-btn-primary {
+  background: var(--tk-forest);
+  color: #FFFFFF !important;
+}
+
+.tk-btn-primary:hover {
+  background: var(--tk-forest-hover);
+}
+
+.tk-btn-amber {
+  background: var(--tk-amber);
+  color: #FFFFFF !important;
+}
+
+.tk-btn-amber:hover {
+  background: var(--tk-amber-deep);
+}
+
+.tk-btn-outline {
+  background: var(--tk-card);
+  border-color: var(--tk-line-strong);
+  color: var(--tk-ink) !important;
+}
+
+.tk-btn-outline:hover {
+  border-color: var(--tk-forest);
+  color: var(--tk-forest) !important;
+}
+
+.tk-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: var(--tk-radius-pill);
+  font-size: 0.74rem;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+
+.tk-badge.is-ok {
+  background: var(--tk-ok-soft);
+  color: var(--tk-ok);
+  border-color: var(--tk-ok-border);
+}
+
+.tk-badge.is-warn {
+  background: var(--tk-warn-soft);
+  color: var(--tk-warn);
+  border-color: var(--tk-warn-border);
+}
+
+.tk-badge.is-muted {
+  background: var(--tk-neutral-soft);
+  color: var(--tk-neutral);
+  border-color: var(--tk-neutral-border);
+}
+
+.tk-badge.is-amber {
+  background: var(--tk-amber-soft);
+  color: var(--tk-amber-deep);
+  border-color: var(--tk-amber-ring);
+}
+
+.tk-badge.is-forest {
+  background: var(--tk-forest-soft);
+  color: var(--tk-forest);
+  border-color: var(--tk-forest-ring);
+}
+
+/* ---------------- 3. 首页 Split Decision Hero & 索引卡池 ---------------- */
+.tk-hero {
+  padding: 34px 0 36px;
+  border-bottom: 1px solid var(--tk-line);
+  background: radial-gradient(circle at 88% 12%, rgba(200, 109, 26, 0.08), transparent 42%),
+              linear-gradient(180deg, #FBF9F5 0%, #F5F1E8 100%);
+}
+
+.tk-hero-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.95fr;
+  gap: 24px;
+  align-items: start;
+}
+
+.tk-hero-title {
+  font-size: clamp(1.72rem, 2.8vw, 2.38rem);
+  margin-bottom: 12px;
+}
+
+.tk-hero-lead {
+  font-size: 1rem;
+  color: var(--tk-ink-body);
+  margin: 0 0 18px;
+}
+
+.tk-workbench-box {
+  background: var(--tk-card);
+  border: 1px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-lg);
+  padding: 16px;
+  box-shadow: var(--tk-shadow-card);
+}
+
+.tk-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tk-chip-btn {
+  padding: 6px 12px;
+  border-radius: var(--tk-radius-pill);
+  border: 1px solid var(--tk-line-strong);
+  background: var(--tk-paper);
+  color: var(--tk-ink-body);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tk-chip-btn.is-active {
+  background: var(--tk-forest);
+  border-color: var(--tk-forest);
+  color: #FFFFFF;
+}
+
+/* 双焦点档案卡组 */
+.tk-spotlight-stack {
+  display: grid;
+  gap: 14px;
+}
+
+.tk-focus-card {
+  background: var(--tk-card);
+  border: 1px solid var(--tk-line-strong);
+  border-left: 5px solid var(--tk-amber);
+  border-radius: var(--tk-radius-md);
+  padding: 16px;
+  box-shadow: var(--tk-shadow-card);
+}
+
+.tk-focus-card.is-rank1 {
+  border-left-color: var(--tk-forest);
+}
+
+.tk-coupon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--tk-radius-sm);
+  border: 1px dashed var(--tk-amber);
+  background: var(--tk-amber-soft);
+  color: var(--tk-amber-deep);
+  font-family: var(--tk-font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* 20 家机场索引卡池 */
+.tk-card-deck {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.tk-index-card {
+  background: var(--tk-card);
+  border: 1px solid var(--tk-line);
+  border-top: 3px solid var(--tk-line-strong);
+  border-radius: var(--tk-radius-md);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+  transition: transform 0.14s ease, border-color 0.14s ease;
+}
+
+.tk-index-card:hover {
+  border-color: var(--tk-forest);
+  transform: translateY(-2px);
+}
+
+.tk-index-card.is-pinned-1 {
+  border-top-color: var(--tk-forest);
+}
+
+.tk-index-card.is-pinned-7 {
+  border-top-color: var(--tk-amber);
+}
+
+.tk-compare-tray {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  width: min(920px, calc(100vw - 24px));
+  background: var(--tk-pine-dark);
+  color: var(--tk-ink-on-dark);
+  border: 1px solid var(--tk-forest);
+  border-radius: var(--tk-radius-lg);
+  padding: 12px 16px;
+  box-shadow: var(--tk-shadow-float);
+  z-index: 80;
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.tk-compare-tray.is-visible {
+  display: flex;
+}
+
+/* 书架 Tab 与文章条目 */
+.tk-shelf-tabs {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 6px;
+  margin-bottom: 16px;
+}
+
+.tk-shelf-panel {
+  display: none;
+}
+
+.tk-shelf-panel.is-active {
+  display: grid;
+  grid-template-columns: 1.35fr 0.85fr;
+  gap: 18px;
+}
+
+.tk-article-list {
+  display: grid;
+  gap: 10px;
+}
+
+.tk-article-row {
+  background: var(--tk-card);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-sm);
+  padding: 12px 14px;
+  display: grid;
+  gap: 4px;
+}
+
+/* 数据表与响应式滚动 */
+.tk-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-card);
+}
+
+.tk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+  text-align: left;
+}
+
+.tk-table th {
+  background: var(--tk-sand);
+  color: var(--tk-ink);
+  font-weight: 700;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--tk-line-strong);
+  white-space: nowrap;
+}
+
+.tk-table td {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--tk-sand);
+  vertical-align: top;
+}
+
+/* FAQ 手风琴 */
+.tk-faq-list {
+  display: grid;
+  gap: 10px;
+}
+
+.tk-faq-item {
+  background: var(--tk-card);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-md);
+  overflow: hidden;
+}
+
+.tk-faq-btn {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--tk-ink);
+  cursor: pointer;
+  font-family: var(--tk-font-sans);
+}
+
+.tk-faq-body {
+  display: none;
+  padding: 0 16px 14px;
+  border-top: 1px solid var(--tk-sand);
+  font-size: 0.9rem;
+  color: var(--tk-ink-body);
+}
+
+.tk-faq-item.is-open .tk-faq-body {
+  display: block;
+}
+
+.tk-faq-item:target {
+  border-color: var(--tk-forest);
+  box-shadow: 0 0 0 2px rgba(20, 83, 60, 0.16);
+}
+
+.tk-faq-example {
+  margin: 10px 0 0;
+  padding: 10px 12px;
+  border-radius: 6px;
+  background: #1A211D;
+  color: #F4EFE6;
+  font-family: var(--tk-font-mono);
+  font-size: 0.78rem;
+  line-height: 1.55;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.tk-faq-risk {
+  margin: 10px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid var(--tk-amber);
+  background: #FDF3E7;
+  border-radius: 4px;
+  font-size: 0.82rem;
+  color: #7C3F08;
+}
+
+.tk-faq-kw-row {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+/* SVG 容器 */
+.tk-svg-frame {
+  background: var(--tk-card);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-md);
+  padding: 12px;
+  overflow: hidden;
+}
+
+.tk-svg-frame svg,
+.tk-svg-canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* ---------------- 4. 双层档案跋文式页脚 (.tk-colophon) ---------------- */
+.tk-colophon {
+  background: var(--tk-pine-dark);
+  color: var(--tk-ink-on-dark);
+  padding: 40px 0 32px;
+  margin-top: 32px;
+  border-top: 3px solid var(--tk-forest);
+}
+
+.tk-colophon a {
+  color: var(--tk-ink-muted-dark);
+  text-decoration: none;
+}
+
+.tk-colophon a:hover {
+  color: #FFFFFF;
+  text-decoration: underline;
+}
+
+.tk-colophon-top {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr;
+  gap: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--tk-line-dark);
+}
+
+.tk-footer-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.tk-footer-tag {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--tk-radius-pill);
+  background: var(--tk-pine-elev);
+  border: 1px solid var(--tk-line-dark);
+  font-size: 0.78rem;
+  color: var(--tk-ink-on-dark) !important;
+}
+
+.tk-footer-tag:hover {
+  border-color: var(--tk-amber);
+}
+
+.tk-colophon-mid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 24px;
+  padding: 24px 0;
+  border-bottom: 1px solid var(--tk-line-dark);
+}
+
+.tk-colophon-col h3 {
+  color: #FFFFFF;
+  font-size: 0.92rem;
+  margin-bottom: 10px;
+  font-family: var(--tk-font-sans);
+}
+
+.tk-colophon-col ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 7px;
+  font-size: 0.85rem;
+}
+
+.tk-colophon-disclosure {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: var(--tk-radius-md);
+  background: var(--tk-pine-elev);
+  border: 1px solid var(--tk-line-dark);
+  font-size: 0.8rem;
+  color: var(--tk-ink-muted-dark);
+  line-height: 1.65;
+}
+
+/* ---------------- 5. 响应式断点 (1024px / 768px / 390px / 360px) ---------------- */
+@media (max-width: 1023px) {
+  .tk-cmd-wrap,
+  .tk-primary-nav,
+  .tk-ribbon-wrap {
+    display: none;
+  }
+
+  .tk-mobile-actions {
+    display: flex;
+  }
+
+  .tk-topbar {
+    height: 52px;
+  }
+
+  .tk-hero-grid,
+  .tk-shelf-panel.is-active,
+  .tk-colophon-top,
+  .tk-colophon-mid {
+    grid-template-columns: 1fr;
+  }
+
+  .tk-card-deck {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tk-bottom-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: calc(58px + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: var(--tk-card);
+    border-top: 1px solid var(--tk-line-strong);
+    box-shadow: 0 -4px 16px rgba(24, 36, 30, 0.08);
+    z-index: 100;
+  }
+
+  .tk-tab-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--tk-ink-muted);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    text-decoration: none !important;
+    min-height: 44px;
+  }
+
+  .tk-tab-item.is-active {
+    color: var(--tk-forest);
+  }
+
+  .tk-colophon {
+    padding-bottom: 92px;
+  }
+
+  .tk-compare-tray {
+    bottom: 68px;
+  }
+}
+
+@media (max-width: 600px) {
+  .tk-container {
+    padding: 0 14px;
+  }
+
+  .tk-card-deck {
+    grid-template-columns: 1fr;
+  }
+
+  .tk-sec-title {
+    font-size: 1.38rem;
+  }
+}
+
+/* ---------------- 6. 文章详情页双栏档案布局与代码块 ---------------- */
+.tk-breadcrumb {
+  font-size: 0.84rem;
+  color: var(--tk-ink-muted);
+  margin-bottom: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tk-article-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 24px;
+  align-items: start;
+}
+
+.tk-article-main {
+  min-width: 0;
+  display: grid;
+  gap: 18px;
+}
+
+.tk-article-aside {
+  min-width: 0;
+  display: grid;
+  gap: 16px;
+  position: sticky;
+  top: 112px;
+}
+
+.tk-article-header {
+  border-left: 5px solid var(--tk-forest);
+  display: grid;
+  gap: 10px;
+}
+
+.tk-article-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.tk-article-h1 {
+  font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+  line-height: 1.32;
+  margin: 0;
+  color: var(--tk-ink);
+}
+
+.tk-article-lead {
+  margin: 0;
+  font-size: 0.98rem;
+  line-height: 1.72;
+  color: var(--tk-ink-body);
+}
+
+.tk-toc-box {
+  background: var(--tk-sand);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-md);
+  padding: 14px 16px;
+}
+
+.tk-toc-title {
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--tk-forest);
+  margin-bottom: 8px;
+}
+
+.tk-toc-list {
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  display: grid;
+  gap: 5px;
+  font-size: 0.86rem;
+}
+
+.tk-callout {
+  border-radius: var(--tk-radius-md);
+  padding: 16px 18px;
+  border: 1px solid var(--tk-line);
+  background: var(--tk-card);
+  line-height: 1.72;
+  font-size: 0.94rem;
+}
+
+.tk-callout.is-forest {
+  background: var(--tk-forest-soft);
+  border-color: var(--tk-forest-ring);
+}
+
+.tk-callout.is-amber {
+  background: var(--tk-amber-soft);
+  border-color: var(--tk-amber-ring);
+}
+
+.tk-callout.is-warn {
+  background: var(--tk-warn-soft);
+  border-color: var(--tk-warn-border);
+}
+
+.tk-callout-label {
+  font-family: var(--tk-font-mono);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--tk-forest);
+  margin-bottom: 8px;
+}
+
+.tk-callout.is-amber .tk-callout-label,
+.tk-callout.is-warn .tk-callout-label {
+  color: var(--tk-amber-deep);
+}
+
+.tk-article-sec {
+  background: var(--tk-card);
+  border: 1px solid var(--tk-line);
+  border-radius: var(--tk-radius-md);
+  padding: 18px 20px;
+  display: grid;
+  gap: 12px;
+}
+
+.tk-article-h2 {
+  font-size: 1.22rem;
+  line-height: 1.38;
+  margin: 0;
+  color: var(--tk-ink);
+}
+
+.tk-article-p {
+  margin: 0;
+  font-size: 0.94rem;
+  line-height: 1.75;
+  color: var(--tk-ink-body);
+}
+
+.tk-article-bullets,
+.tk-article-ol {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 7px;
+  font-size: 0.92rem;
+  line-height: 1.68;
+  color: var(--tk-ink-body);
+}
+
+.tk-trouble-symptom {
+  margin: 0 0 10px;
+  font-size: 0.93rem;
+}
+
+.tk-inline-code {
+  font-family: var(--tk-font-mono);
+  font-size: 0.85em;
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--tk-sand);
+  border: 1px solid var(--tk-line);
+  color: var(--tk-forest);
+  word-break: break-word;
+}
+
+.tk-code-box {
+  border-radius: var(--tk-radius-md);
+  overflow: hidden;
+  border: 1px solid var(--tk-line-dark);
+  background: var(--tk-pine-dark);
+  color: var(--tk-ink-on-dark);
+}
+
+.tk-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 14px;
+  background: var(--tk-pine-elev);
+  border-bottom: 1px solid var(--tk-line-dark);
+  font-size: 0.8rem;
+}
+
+.tk-code-lang {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--tk-forest);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 700;
+  margin-right: 8px;
+}
+
+.tk-code-title {
+  color: var(--tk-ink-muted-dark);
+}
+
+.tk-code-copy {
+  padding: 4px 10px;
+  border-radius: var(--tk-radius-sm);
+  border: 1px solid var(--tk-line-dark);
+  background: transparent;
+  color: var(--tk-ink-on-dark);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.tk-code-copy:hover {
+  border-color: var(--tk-amber);
+  color: var(--tk-amber);
+}
+
+.tk-code-pre {
+  margin: 0;
+  padding: 14px 16px;
+  overflow-x: auto;
+  font-family: var(--tk-font-mono);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #EAE7DF;
+}
+
+.tk-aside-brand,
+.tk-aside-rel {
+  display: grid;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: var(--tk-radius-sm);
+  border: 1px solid var(--tk-line);
+  background: var(--tk-paper);
+  text-decoration: none !important;
+}
+
+.tk-aside-rel:hover {
+  border-color: var(--tk-forest);
+  background: var(--tk-forest-soft);
+}
+
+@media (max-width: 1023px) {
+  .tk-article-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .tk-article-aside {
+    position: static;
+  }
+}

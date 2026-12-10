@@ -1,0 +1,89 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { CORE_COUPONS, getCouponBadgeMeta } from '@/lib/core-data';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+
+const breadcrumb = buildBreadcrumbJsonLd([
+  { name: '首页', path: '/' },
+  { name: '优惠码三态核验台账', path: '/coupons/' },
+]);
+---
+<BaseLayout
+  title="20 家机场优惠码三态核验台账"
+  description="如实汇总 20 家核心品牌优惠码与证据状态：#1 环球梯 HQ66、#7 闪跃 shanyue、#9 光速云 AMM（recorded_pending_checkout 待结账复核）及 6 家直购无码品牌。"
+  path="/coupons/"
+  jsonLd={breadcrumb}
+>
+  <section class="tk-section">
+    <div class="tk-container">
+      <div class="tk-sec-head">
+        <div>
+          <span class="tk-kicker">COUPON EVIDENCE LEDGER · 20 BRANDS</span>
+          <h1 class="tk-sec-title">20 家核心机场优惠码三态核验台账</h1>
+          <p class="tk-sec-sub">所有优惠码均标注原始数据证据状态：未实单核验者如实标示“待结账页确认”，绝不编造虚假全场折扣。</p>
+        </div>
+        <a href="/pricing/" class="tk-btn tk-btn-primary tk-btn-sm">前往 61 档算价台 →</a>
+      </div>
+
+      <div class="tk-table-wrap">
+        <table class="tk-table">
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>品牌</th>
+              <th>优惠码</th>
+              <th>核验状态</th>
+              <th>优惠幅度说明</th>
+              <th>来源与时效边界</th>
+              <th>操作</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CORE_COUPONS.map((c) => {
+              const badge = getCouponBadgeMeta(c.verificationStatus);
+              const hasCode = c.discountCode && c.discountCode !== '-';
+              return (
+                <tr>
+                  <td class="tk-mono"><strong>#{c.rankReference}</strong></td>
+                  <td><a href={`/airports/${c.brandId}/`}><strong>{c.brandName}</strong></a></td>
+                  <td>
+                    {hasCode ? (
+                      <button type="button" class="tk-coupon-chip" data-copy-coupon={c.discountCode}>
+                        {c.discountCode}
+                      </button>
+                    ) : (
+                      <span class="tk-mono" style="color:var(--tk-ink-muted);">-</span>
+                    )}
+                  </td>
+                  <td>
+                    <span class={`tk-badge ${badge.toneClass}`}>{badge.label}</span>
+                  </td>
+                  <td style="font-size:0.84rem;">{c.discountBenefit}</td>
+                  <td style="font-size:0.8rem;color:var(--tk-ink-muted);">
+                    <div>{c.source}</div>
+                    <div>{c.validPeriod}</div>
+                  </td>
+                  <td>
+                    <a href={`/go/${c.brandId}/`} rel="sponsored noopener noreferrer" class="tk-btn tk-btn-sm tk-btn-outline">直达结算</a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    document.querySelectorAll('[data-copy-coupon]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var code = btn.getAttribute('data-copy-coupon') || '';
+        if (navigator.clipboard && code) navigator.clipboard.writeText(code).catch(function () {});
+        var prev = btn.textContent;
+        btn.textContent = '已复制 ' + code;
+        setTimeout(function () { btn.textContent = prev; }, 1500);
+      });
+    });
+  </script>
+</BaseLayout>

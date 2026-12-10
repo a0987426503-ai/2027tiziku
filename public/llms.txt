@@ -1,0 +1,30 @@
+# 梯子库 (2027tiziku.blog)
+
+> 暖亚麻档案书库与跨境网络决策工作台：收录 20 家核心专线机场公开档案、61 款套餐周期与单 GB 精算模型、以及六大主题馆全栈代理工程手册。
+
+## 数据可信度与披露边界
+- 核心 20 家品牌排名与 61 款套餐源自经过 SHA-256 校验的静态快照。
+- #1 环球梯 (`huanqiuti`, 优惠码 `HQ66`) 与 #7 闪跃 (`shanyue`, 优惠码 `shanyue`, 官方 4 档 1× IPLC 套餐) 严格锁定。
+- #9 光速云优惠码 `AMM`（新人注册 8 折）当前标注为 `recorded_pending_checkout`（待结账页实单复核），无公开码品牌标为 `no_coupon`。
+- 站内不编造任何主观延迟毫秒数、峰值跑分或虚构优惠折扣率。
+
+## 核心站点入口
+- 首页工作台: https://2027tiziku.blog/
+- 20 家核心机场档案库: https://2027tiziku.blog/airports/
+- 环球梯 (#1) 档案: https://2027tiziku.blog/airports/huanqiuti/
+- 闪跃 (#7) 档案: https://2027tiziku.blog/airports/shanyue/
+- 61 款套餐与单 GB 算价台: https://2027tiziku.blog/pricing/
+- 20 家优惠码核验台账: https://2027tiziku.blog/coupons/
+- 六大主题馆文库总览: https://2027tiziku.blog/library/
+- 250 篇全栈工程长文总目录: https://2027tiziku.blog/articles/
+- 原创技术图示库: https://2027tiziku.blog/diagrams/
+- 常见问题知识库 (FAQ): https://2027tiziku.blog/faq/
+- 评测方法论与数据边界: https://2027tiziku.blog/methodology/
+
+## 专题分类 (C1-C6)
+- C1 机场档案与算价审计馆: https://2027tiziku.blog/library/airport-audits/
+- C2 全端客户端与规则工程馆: https://2027tiziku.blog/library/client-apps/
+- C3 传输协议与抗干扰内核馆: https://2027tiziku.blog/library/protocols/
+- C4 专线路由与家庭网关馆: https://2027tiziku.blog/library/network-routing/
+- C5 DNS 隐私、IPv6 与安全防护馆: https://2027tiziku.blog/library/privacy-security/
+- C6 AI 研发链路与故障排障馆: https://2027tiziku.blog/library/ai-troubleshooting/

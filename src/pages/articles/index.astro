@@ -1,0 +1,114 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { LIBRARY_SHELVES, PLANNED_ARTICLES } from '@/lib/shelves';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+
+const breadcrumb = buildBreadcrumbJsonLd([
+  { name: '首页', path: '/' },
+  { name: '250 篇全站文章索引目录', path: '/articles/' },
+]);
+---
+<BaseLayout
+  title="250 篇原创技术文章全集目录（TK-001 至 TK-250）"
+  description="完整展示梯子库 250 篇已发布原创技术文章（TK-001 至 TK-250），覆盖六大主题馆、唯一主关键词、搜索意图、实操配置、排障回滚与官方参考来源。"
+  path="/articles/"
+  jsonLd={breadcrumb}
+>
+  <section class="tk-section">
+    <div class="tk-container">
+      <div class="tk-sec-head">
+        <div>
+          <span class="tk-kicker">250 PUBLISHED ARTICLES · TK-001 TO TK-250</span>
+          <h1 class="tk-sec-title">250 篇原创技术文章总目录</h1>
+          <p class="tk-sec-sub">已完成跨 6 历史站 1,062 条标题查重（重名 0），全部 250 篇独立长文、代码模板与排障验证已上线并可逐篇访问。</p>
+        </div>
+        <a href="/library/" class="tk-btn tk-btn-outline tk-btn-sm">按六大主题馆浏览 →</a>
+      </div>
+
+      <div class="tk-card" style="margin-bottom:18px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="tkArtShelfBtns">
+          <button type="button" class="tk-chip-btn is-active" data-art-shelf="ALL">全部 (250)</button>
+          {LIBRARY_SHELVES.map((s) => (
+            <button type="button" class="tk-chip-btn" data-art-shelf={s.code}>
+              {s.code} ({s.plannedArticles})
+            </button>
+          ))}
+        </div>
+        <input
+          id="tkArtSearch"
+          type="search"
+          placeholder="过滤 ID / 标题 / 主关键词..."
+          aria-label="过滤文章目录"
+          style="height:36px;padding:0 12px;min-width:220px;border:1px solid var(--tk-line-strong);border-radius:var(--tk-radius-sm);background:var(--tk-paper);"
+        />
+      </div>
+
+      <div id="tkArtCountLabel" class="tk-mono" style="font-size:0.82rem;color:var(--tk-forest);font-weight:700;margin-bottom:10px;">
+        显示：250 / 250 篇已发布长文
+      </div>
+
+      <div class="tk-article-list" id="tkArtRegistryList">
+        {PLANNED_ARTICLES.map((a) => (
+          <article
+            class="tk-article-row"
+            data-shelf={a.shelf}
+            data-search={`${a.id} ${a.title} ${a.primaryKeyword} ${a.searchIntent}`.toLowerCase()}
+          >
+            <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span class="tk-mono" style="font-size:0.78rem;color:var(--tk-forest);font-weight:700;">
+                {a.id} · {a.shelf} · {a.shelfName}
+              </span>
+              <span class="tk-badge is-forest">已发布全文</span>
+            </div>
+            <strong style="font-size:0.96rem;color:var(--tk-ink);">
+              <a href={`/articles/${a.slug}/`} style="color:var(--tk-ink);">{a.title}</a>
+            </strong>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:0.82rem;color:var(--tk-ink-muted);">
+              <span>
+                主关键词：<code class="tk-mono">{a.primaryKeyword}</code> · 意图：{a.searchIntent}
+              </span>
+              <a href={`/articles/${a.slug}/`} style="font-weight:700;color:var(--tk-forest);">阅读全文 →</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var activeShelf = 'ALL';
+      var q = '';
+      var rows = Array.prototype.slice.call(document.querySelectorAll('#tkArtRegistryList .tk-article-row'));
+      var cnt = document.getElementById('tkArtCountLabel');
+      var inp = document.getElementById('tkArtSearch');
+
+      function apply() {
+        var visible = 0;
+        rows.forEach(function (r) {
+          var sOk = activeShelf === 'ALL' || r.getAttribute('data-shelf') === activeShelf;
+          var qOk = !q || (r.getAttribute('data-search') || '').indexOf(q) !== -1;
+          var ok = sOk && qOk;
+          r.style.display = ok ? 'grid' : 'none';
+          if (ok) visible++;
+        });
+        if (cnt) cnt.textContent = '显示：' + visible + ' / 250 篇已发布长文';
+      }
+
+      document.querySelectorAll('[data-art-shelf]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          document.querySelectorAll('[data-art-shelf]').forEach(function (x) { x.classList.remove('is-active'); });
+          b.classList.add('is-active');
+          activeShelf = b.getAttribute('data-art-shelf') || 'ALL';
+          apply();
+        });
+      });
+      if (inp) {
+        inp.addEventListener('input', function () {
+          q = (inp.value || '').trim().toLowerCase();
+          apply();
+        });
+      }
+    })();
+  </script>
+</BaseLayout>

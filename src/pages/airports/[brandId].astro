@@ -1,0 +1,194 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { getFullArticlesByBrand } from '@/data/articles';
+import {
+  CORE_LEDGER_ISSUES,
+  CORE_PROVIDERS,
+  computePlanMetrics,
+  getCouponBadgeMeta,
+  getPlansByBrandId,
+} from '@/lib/core-data';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+import type { ProviderRecord } from '@/types/core';
+
+export function getStaticPaths() {
+  return CORE_PROVIDERS.map((provider) => ({
+    params: { brandId: provider.id },
+    props: { provider },
+  }));
+}
+
+interface Props {
+  provider: ProviderRecord;
+}
+
+const { provider } = Astro.props;
+const plans = getPlansByBrandId(provider.id);
+const badge = getCouponBadgeMeta(provider.discountVerificationStatus);
+const brandIssues = CORE_LEDGER_ISSUES.filter((iss) => iss.brandId === provider.id);
+const relatedArticles = getFullArticlesByBrand(provider.id);
+
+const breadcrumb = buildBreadcrumbJsonLd([
+  { name: '首页', path: '/' },
+  { name: '20 家机场档案', path: '/airports/' },
+  { name: `#${provider.rankReference} ${provider.name}`, path: `/airports/${provider.id}/` },
+]);
+---
+<BaseLayout
+  title={`#${provider.rankReference} ${provider.name} (${provider.id}) 套餐规格、AFF 与优惠码核验档案`}
+  description={`${provider.name} 公开规格核对：最低月付 ¥${provider.minMonthlyPrice}，${provider.lineTypeRaw} 线路，支持 ${provider.protocolsRaw}，含全部 ${plans.length} 款套餐单 GB 精算与 ${provider.discountStatusLabel}。`}
+  path={`/airports/${provider.id}/`}
+  jsonLd={breadcrumb}
+>
+  <section class="tk-section">
+    <div class="tk-container">
+      <nav aria-label="面包屑导航" style="font-size:0.84rem;color:var(--tk-ink-muted);margin-bottom:14px;">
+        <a href="/">首页</a> / <a href="/airports/">20 家核心机场</a> / <strong>#{provider.rankReference} {provider.name}</strong>
+      </nav>
+
+      <div class="tk-card" style="margin-bottom:20px;border-left:5px solid var(--tk-forest);">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;">
+          <div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <span class="tk-badge is-forest">锁定排名 #{provider.rankReference}</span>
+              <span class={`tk-badge ${badge.toneClass}`}>{badge.label}</span>
+              <span class="tk-mono" style="font-size:0.78rem;color:var(--tk-ink-muted);">更新：{provider.dataUpdatedAt}</span>
+            </div>
+            <h1 style="font-size:1.8rem;margin-bottom:8px;">{provider.name}（{provider.id}）规格档案</h1>
+            <p style="margin:0;color:var(--tk-ink-body);max-width:74ch;">{provider.officialProfileSummary}</p>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:8px;min-width:210px;">
+            <a href={`/go/${provider.id}/`} rel="sponsored noopener noreferrer" class="tk-btn tk-btn-primary">
+              前往 {provider.name} 官网 →
+            </a>
+            {provider.discountCode && provider.discountCode !== '-' && (
+              <div class="tk-coupon-chip" style="justify-content:center;">
+                优惠码：{provider.discountCode}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--tk-sand-deep);">
+          <div>
+            <div style="font-size:0.76rem;color:var(--tk-ink-muted);">成立年份</div>
+            <strong class="tk-mono">{provider.launchedYear}</strong>
+          </div>
+          <div>
+            <div style="font-size:0.76rem;color:var(--tk-ink-muted);">最低月付参考</div>
+            <strong class="tk-mono">¥{provider.minMonthlyPrice}</strong>
+          </div>
+          <div>
+            <div style="font-size:0.76rem;color:var(--tk-ink-muted);">线路架构</div>
+            <strong>{provider.lineTypeRaw}</strong>
+          </div>
+          <div>
+            <div style="font-size:0.76rem;color:var(--tk-ink-muted);">协议兼容</div>
+            <strong>{provider.protocolsRaw}</strong>
+          </div>
+          <div>
+            <div style="font-size:0.76rem;color:var(--tk-ink-muted);">并发与售后</div>
+            <span style="font-size:0.84rem;">{provider.deviceLimitType}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 全部录入套餐表 -->
+      <div class="tk-card" style="margin-bottom:20px;">
+        <h2 style="font-size:1.25rem;margin-bottom:10px;">已录入套餐明细与单 GB 保守核算（共 {plans.length} 款）</h2>
+        {provider.id === 'huanqiuti' && (
+          <div style="padding:10px 12px;margin-bottom:12px;background:var(--tk-amber-soft);border:1px solid var(--tk-amber-ring);border-radius:var(--tk-radius-sm);font-size:0.84rem;color:var(--tk-amber-deep);">
+            <strong>档案差异披露：</strong>本地图库快照中环球梯官网展示更多细分档位（含学生/微享/随行包等），核心 JSON 仅锁定收录 2 款主力代表套餐，实际可选全部档位以官网结账页实时展示为准。
+          </div>
+        )}
+        <div class="tk-table-wrap">
+          <table class="tk-table">
+            <thead>
+              <tr>
+                <th>套餐名称</th>
+                <th>周期口径</th>
+                <th>官方标价</th>
+                <th>配额与重置规则</th>
+                <th>1× 单 GB 成本</th>
+                <th>备注与状态</th>
+              </tr>
+            </thead>
+            <tbody>
+              {plans.map((pl) => {
+                const m = computePlanMetrics(pl, 1);
+                return (
+                  <tr>
+                    <td>
+                      <strong>{pl.name}</strong>
+                      {pl.isPrimaryMonthly && <span class="tk-badge is-forest" style="margin-left:6px;">主推月付</span>}
+                    </td>
+                    <td>
+                      <span class={`tk-badge ${pl.dataPeriod === 'annual_total' ? 'is-warn' : pl.dataPeriod === 'lifetime_quota' ? 'is-amber' : 'is-ok'}`}>
+                        {m.periodLabel}
+                      </span>
+                    </td>
+                    <td class="tk-mono"><strong>¥{pl.price}</strong></td>
+                    <td class="tk-mono">{m.quotaBadge}</td>
+                    <td class="tk-mono" style="color:var(--tk-forest);font-weight:700;">¥{m.costPerGb.toFixed(3)}/GB</td>
+                    <td style="font-size:0.82rem;color:var(--tk-ink-muted);">
+                      {pl.note || '标准快照录入'} · {pl.verifiedAt ? `实单核验 ${pl.verifiedAt}` : '待实单复核'}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 优惠与证据边界 + 动态测速声明 -->
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;">
+        <div class="tk-card">
+          <h2 style="font-size:1.15rem;margin-bottom:8px;">优惠码证据与边界说明</h2>
+          <ul style="margin:0;padding-left:18px;font-size:0.86rem;display:grid;gap:6px;">
+            <li><strong>优惠代码：</strong><code class="tk-mono">{provider.discountCode || '-'}</code></li>
+            <li><strong>状态分类：</strong>{provider.discountStatusLabel}（<code class="tk-mono">{provider.discountVerificationStatus}</code>）</li>
+            <li><strong>适用说明：</strong>{provider.discountBenefit}</li>
+            <li><strong>来源记录：</strong>{provider.discountSource}（核对日：{provider.discountVerifiedAt}）</li>
+          </ul>
+        </div>
+
+        <div class="tk-card">
+          <h2 style="font-size:1.15rem;margin-bottom:8px;">动态性能与数据保护记录</h2>
+          <p style="font-size:0.86rem;margin:0 0 8px;">
+            <strong>晚高峰测速 / 丢包 / AI 解锁实测：</strong>当前标注为「待核实」（不编造主观延迟或跑分）。
+          </p>
+          {brandIssues.length > 0 ? (
+            <div style="font-size:0.82rem;color:var(--tk-ink-muted);">
+              <strong>账本追踪记录 ({brandIssues.length})：</strong>
+              {brandIssues.map((i) => `${i.issueId} (${i.category})`).join('；')}
+            </div>
+          ) : (
+            <div style="font-size:0.82rem;color:var(--tk-ink-muted);">无额外结构性异常标记。</div>
+          )}
+        </div>
+      </div>
+
+      {relatedArticles.length > 0 && (
+        <div class="tk-card" style="margin-top:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            <h2 style="font-size:1.15rem;margin:0;">关联深度技术与算价指南（{relatedArticles.length} 篇）</h2>
+            <a href="/articles/" style="font-size:0.84rem;font-weight:700;">查看全部 250 篇 →</a>
+          </div>
+          <div class="tk-article-list">
+            {relatedArticles.slice(0, 8).map((art) => (
+              <a href={`/articles/${art.slug}/`} class="tk-article-row" style="text-decoration:none;color:inherit;">
+                <span class="tk-mono" style="font-size:0.76rem;color:var(--tk-forest);font-weight:700;">
+                  {art.id} · {art.shelf} · {art.searchIntent}
+                </span>
+                <strong style="font-size:0.94rem;color:var(--tk-ink);">{art.title}</strong>
+                <span style="font-size:0.8rem;color:var(--tk-ink-muted);">主词：{art.primaryKeyword}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+</BaseLayout>

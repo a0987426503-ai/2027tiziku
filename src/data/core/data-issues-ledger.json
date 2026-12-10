@@ -1,0 +1,242 @@
+{
+  "generatedAt": "2026-12-10T00:00:00.000Z",
+  "sourceVersion": "latest-confirmed-24",
+  "totalIssuesCount": 26,
+  "note": "已基于官方套餐截图补全闪跃 4 款套餐并移除历史过期文案，保留年付总量与区间配额前台保护规则。",
+  "issues": [
+    {
+      "issueId": "ISSUE-AFF-DIFF-dalaoyun",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "dalaoyun",
+      "brandName": "大佬云",
+      "affectedScope": "品牌跳转映射 /go/dalaoyun/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-yunjixiexian",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "yunjixiexian",
+      "brandName": "云界线",
+      "affectedScope": "品牌跳转映射 /go/yunjixiexian/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-COPY-shenxingjiasu",
+      "severity": "high",
+      "category": "historical_promo_residue_in_summary",
+      "brandId": "shenxingjiasu",
+      "brandName": "神行加速",
+      "affectedScope": "品牌简介原文 (shenxingjiasu)",
+      "status": "open_preserved_original"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-shenxingjiasu",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "shenxingjiasu",
+      "brandName": "神行加速",
+      "affectedScope": "品牌跳转映射 /go/shenxingjiasu/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-liulianyuan",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "liulianyuan",
+      "brandName": "榴莲云",
+      "affectedScope": "品牌跳转映射 /go/liulianyuan/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-COPY-shandianshu",
+      "severity": "high",
+      "category": "historical_promo_residue_in_summary",
+      "brandId": "shandianshu",
+      "brandName": "闪电鼠",
+      "affectedScope": "品牌简介原文 (shandianshu)",
+      "status": "open_preserved_original"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-shandianshu",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "shandianshu",
+      "brandName": "闪电鼠",
+      "affectedScope": "品牌跳转映射 /go/shandianshu/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-COPY-jilian",
+      "severity": "high",
+      "category": "historical_promo_residue_in_summary",
+      "brandId": "jilian",
+      "brandName": "极连云",
+      "affectedScope": "品牌简介原文 (jilian)",
+      "status": "open_preserved_original"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-jilian",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "jilian",
+      "brandName": "极连云",
+      "affectedScope": "品牌跳转映射 /go/jilian/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-yinxingren",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "yinxingren",
+      "brandName": "隐形人",
+      "affectedScope": "品牌跳转映射 /go/yinxingren/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-feiv",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "feiv",
+      "brandName": "飞V",
+      "affectedScope": "品牌跳转映射 /go/feiv/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-lingdongyun",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "lingdongyun",
+      "brandName": "灵动云",
+      "affectedScope": "品牌跳转映射 /go/lingdongyun/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-tiziyun",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "tiziyun",
+      "brandName": "梯子云",
+      "affectedScope": "品牌跳转映射 /go/tiziyun/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-muguangjiasu",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "muguangjiasu",
+      "brandName": "暮光加速",
+      "affectedScope": "品牌跳转映射 /go/muguangjiasu/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-langwang",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "langwang",
+      "brandName": "浪网",
+      "affectedScope": "品牌跳转映射 /go/langwang/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-COPY-kexin",
+      "severity": "high",
+      "category": "historical_promo_residue_in_summary",
+      "brandId": "kexin",
+      "brandName": "可信云",
+      "affectedScope": "品牌简介原文 (kexin)",
+      "status": "open_preserved_original"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-kexin",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "kexin",
+      "brandName": "可信云",
+      "affectedScope": "品牌跳转映射 /go/kexin/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-COPY-sujie",
+      "severity": "high",
+      "category": "historical_promo_residue_in_summary",
+      "brandId": "sujie",
+      "brandName": "速界",
+      "affectedScope": "品牌简介原文 (sujie)",
+      "status": "open_preserved_original"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-sujie",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "sujie",
+      "brandName": "速界",
+      "affectedScope": "品牌跳转映射 /go/sujie/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-bianyuan",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "bianyuan",
+      "brandName": "边缘节点",
+      "affectedScope": "品牌跳转映射 /go/bianyuan/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-AFF-DIFF-kuaili",
+      "severity": "medium",
+      "category": "aff_or_promo_changed_from_historical",
+      "brandId": "kuaili",
+      "brandName": "快狸",
+      "affectedScope": "品牌跳转映射 /go/kuaili/ 与优惠码展示",
+      "status": "tracked_using_latest_confirmed"
+    },
+    {
+      "issueId": "ISSUE-PERIOD-lingdongyun-annual-70g-year",
+      "severity": "high",
+      "category": "annual_total_quota_semantics",
+      "brandId": "lingdongyun",
+      "brandName": "灵动云",
+      "affectedScope": "套餐展示卡片、算价器 (/calculator/) 与年付对比文章",
+      "status": "tracked_guarded_by_schema"
+    },
+    {
+      "issueId": "ISSUE-PERIOD-muguangjiasu-annual-70g-year",
+      "severity": "high",
+      "category": "annual_total_quota_semantics",
+      "brandId": "muguangjiasu",
+      "brandName": "暮光加速",
+      "affectedScope": "套餐展示卡片、算价器 (/calculator/) 与年付对比文章",
+      "status": "tracked_guarded_by_schema"
+    },
+    {
+      "issueId": "ISSUE-RANGE-kuaili-monthly-30g",
+      "severity": "low",
+      "category": "ambiguous_quota_range",
+      "brandId": "kuaili",
+      "brandName": "快狸",
+      "affectedScope": "套餐名称与单 GB 计算 (kuaili-monthly-30g)",
+      "status": "open_preserved_original"
+    },
+    {
+      "issueId": "ISSUE-RANGE-kuaili-annual-30g",
+      "severity": "low",
+      "category": "ambiguous_quota_range",
+      "brandId": "kuaili",
+      "brandName": "快狸",
+      "affectedScope": "套餐名称与单 GB 计算 (kuaili-annual-30g)",
+      "status": "open_preserved_original"
+    },
+    {
+      "issueId": "ISSUE-RAW-AFF-DUPLICATE",
+      "severity": "low",
+      "category": "duplicate_raw_aff_record",
+      "brandId": "jilian",
+      "brandName": "极连云",
+      "affectedScope": "raw-aff-links.json 追溯记录",
+      "status": "tracked_deduplicated"
+    }
+  ]
+}

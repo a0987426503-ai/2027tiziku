@@ -1,0 +1,220 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { ALL_FAQS } from '@/data/faqs';
+import { LIBRARY_SHELVES } from '@/lib/shelves';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+
+const shelfCountMap = new Map<string, number>();
+for (const f of ALL_FAQS) {
+  shelfCountMap.set(f.shelfCode, (shelfCountMap.get(f.shelfCode) || 0) + 1);
+}
+
+const faqJsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', path: '/' },
+    { name: 'FAQ 问答知识库', path: '/faq/' },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: ALL_FAQS.slice(0, 12).map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.answer,
+      },
+    })),
+  },
+];
+---
+<BaseLayout
+  title={`全量 576 条常见问答知识库 (FAQ · 六馆每馆 96 条 · 支持搜索与双向跳转)`}
+  description="梯子库完整 576 条非模板跨境网络与机场选型 FAQ 知识库：六大专题馆各 96 条，覆盖 20 家核心品牌、61 款套餐口径、优惠码 AMM/shanyue、客户端 TUN、Reality/XHTTP/Hy2、OpenWrt、DNS 防泄漏与 AI CLI 开发排障。"
+  path="/faq/"
+  jsonLd={faqJsonLd}
+>
+  <section class="tk-section">
+    <div class="tk-container">
+      <div class="tk-sec-head">
+        <div>
+          <span class="tk-kicker">INTERACTIVE FAQ WORKBENCH · {ALL_FAQS.length} COMPLETE</span>
+          <h1 class="tk-sec-title">跨境网络工程与选型全量问答库 (576 条 FAQ)</h1>
+          <p class="tk-sec-sub">
+            全库共 {ALL_FAQS.length} 条非模板独立工程问答（六大主题馆各 96 条），支持关键词即时检索、按馆筛选、一键全部展开/收起、URL 状态同步与 250 篇深度长文双向锚点跳转。
+          </p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="tkFaqExpandAll" class="tk-btn tk-btn-sm tk-btn-outline">全部展开</button>
+          <button type="button" id="tkFaqCollapseAll" class="tk-btn tk-btn-sm tk-btn-outline">全部收起</button>
+        </div>
+      </div>
+
+      <div class="tk-card" style="margin-bottom:18px;display:grid;gap:12px;">
+        <input
+          id="tkFaqSearchInput"
+          type="search"
+          placeholder="搜索 576 条问答（如：shanyue、AMM、annual_total、XHTTP、Reality、OpenWrt、excludedportrange、7890）..."
+          aria-label="搜索 FAQ 问答"
+          style="width:100%;height:40px;padding:0 14px;border:1px solid var(--tk-line-strong);border-radius:var(--tk-radius-sm);background:var(--tk-paper);font-size:0.92rem;"
+        />
+        <div style="display:flex;gap:8px;flex-wrap:wrap;" id="tkFaqShelfFilter">
+          <button type="button" class="tk-chip-btn is-active" data-faq-shelf="ALL">全部六馆 ({ALL_FAQS.length})</button>
+          {LIBRARY_SHELVES.map((s) => (
+            <button type="button" class="tk-chip-btn" data-faq-shelf={s.code}>
+              {s.code} · {s.shortName} ({shelfCountMap.get(s.code) || 0})
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div id="tkFaqMatchStats" class="tk-mono" style="font-size:0.82rem;color:var(--tk-forest);font-weight:700;margin-bottom:12px;">
+        当前匹配：{ALL_FAQS.length} / {ALL_FAQS.length} 条问答
+      </div>
+
+      <div class="tk-faq-list" id="tkFaqExplorerList">
+        {ALL_FAQS.map((faq, idx) => (
+          <article
+            id={faq.id}
+            class={`tk-faq-item ${idx < 2 ? 'is-open' : ''}`}
+            data-shelf={faq.shelfCode}
+            data-text={`${faq.id} ${faq.shelfCode} ${faq.categoryLabel} ${faq.question} ${faq.answer} ${faq.example || ''} ${faq.riskBoundary} ${faq.keywords.join(' ')} ${(faq.relatedBrandIds || []).join(' ')}`.toLowerCase()}
+          >
+            <button type="button" class="tk-faq-btn" aria-expanded={idx < 2 ? 'true' : 'false'}>
+              <span>
+                <span class="tk-mono" style="font-size:0.74rem;color:var(--tk-ink-muted);margin-right:6px;">{faq.id}</span>
+                <span class="tk-badge is-forest" style="margin-right:8px;">{faq.shelfCode} · {faq.categoryLabel}</span>
+                {faq.question}
+              </span>
+              <span class="tk-mono" aria-hidden="true">{idx < 2 ? '−' : '+'}</span>
+            </button>
+            <div class="tk-faq-body">
+              <p style="margin:10px 0 0;">{faq.answer}</p>
+              {faq.example && <pre class="tk-faq-example"><code>{faq.example}</code></pre>}
+              <div class="tk-faq-risk">
+                <strong>适用边界与避坑：</strong>{faq.riskBoundary}
+              </div>
+              <div class="tk-faq-kw-row">
+                {faq.keywords.map((kw) => (
+                  <span class="tk-badge is-muted" style="font-size:0.7rem;">{kw}</span>
+                ))}
+                <a href={faq.relatedTargetHref} style="margin-left:auto;font-size:0.84rem;font-weight:700;">
+                  {faq.relatedTargetLabel}
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var list = document.getElementById('tkFaqExplorerList');
+      if (!list) return;
+      var items = Array.prototype.slice.call(list.querySelectorAll('.tk-faq-item'));
+      var input = document.getElementById('tkFaqSearchInput');
+      var stats = document.getElementById('tkFaqMatchStats');
+      var shelfBtns = Array.prototype.slice.call(document.querySelectorAll('[data-faq-shelf]'));
+
+      var params = new URLSearchParams(window.location.search);
+      var activeShelf = (params.get('shelf') || 'ALL').toUpperCase();
+      var query = (params.get('q') || '').trim().toLowerCase();
+      if (input && query) input.value = query;
+
+      var hashId = (window.location.hash || '').replace(/^#/, '');
+
+      function syncUrl() {
+        var next = new URLSearchParams();
+        if (activeShelf !== 'ALL') next.set('shelf', activeShelf);
+        if (query) next.set('q', query);
+        var qs = next.toString();
+        var hashPart = window.location.hash || '';
+        var target = window.location.pathname + (qs ? '?' + qs : '') + hashPart;
+        window.history.replaceState(null, '', target);
+      }
+
+      function setExpanded(item, open) {
+        item.classList.toggle('is-open', open);
+        var btn = item.querySelector('.tk-faq-btn');
+        if (btn) {
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+          var icon = btn.querySelector('span[aria-hidden]');
+          if (icon) icon.textContent = open ? '−' : '+';
+        }
+      }
+
+      function render() {
+        shelfBtns.forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-faq-shelf') === activeShelf);
+        });
+        var count = 0;
+        items.forEach(function (it) {
+          var sOk = activeShelf === 'ALL' || it.getAttribute('data-shelf') === activeShelf;
+          var qOk = !query || (it.getAttribute('data-text') || '').indexOf(query) !== -1;
+          var ok = sOk && qOk;
+          it.style.display = ok ? 'block' : 'none';
+          if (ok) count++;
+        });
+        if (stats) stats.textContent = '当前匹配：' + count + ' / ' + items.length + ' 条问答';
+      }
+
+      items.forEach(function (it) {
+        var btn = it.querySelector('.tk-faq-btn');
+        if (btn) {
+          btn.addEventListener('click', function () {
+            setExpanded(it, !it.classList.contains('is-open'));
+          });
+        }
+      });
+
+      shelfBtns.forEach(function (b) {
+        b.addEventListener('click', function () {
+          activeShelf = b.getAttribute('data-faq-shelf') || 'ALL';
+          syncUrl();
+          render();
+        });
+      });
+
+      if (input) {
+        input.addEventListener('input', function () {
+          query = (input.value || '').trim().toLowerCase();
+          syncUrl();
+          render();
+        });
+      }
+
+      var expAll = document.getElementById('tkFaqExpandAll');
+      var colAll = document.getElementById('tkFaqCollapseAll');
+      if (expAll) {
+        expAll.addEventListener('click', function () {
+          items.forEach(function (it) { setExpanded(it, true); });
+        });
+      }
+      if (colAll) {
+        colAll.addEventListener('click', function () {
+          items.forEach(function (it) { setExpanded(it, false); });
+        });
+      }
+
+      render();
+
+      if (hashId) {
+        var targetItem = document.getElementById(hashId);
+        if (targetItem && targetItem.classList.contains('tk-faq-item')) {
+          if (targetItem.style.display === 'none') {
+            activeShelf = 'ALL';
+            query = '';
+            if (input) input.value = '';
+            render();
+          }
+          setExpanded(targetItem, true);
+          setTimeout(function () {
+            targetItem.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 40);
+        }
+      }
+    })();
+  </script>
+</BaseLayout>

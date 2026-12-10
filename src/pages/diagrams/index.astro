@@ -1,0 +1,139 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DiagramPreviewSvg from '@/components/DiagramPreviewSvg.astro';
+import { ALL_SVG_SPECS } from '@/data/svgs';
+import { ALL_ARTICLES } from '@/data/articles';
+import { LIBRARY_SHELVES } from '@/lib/shelves';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+
+const articleMap = new Map(ALL_ARTICLES.map((a) => [a.id, a]));
+
+const breadcrumb = buildBreadcrumbJsonLd([
+  { name: '首页', path: '/' },
+  { name: '原创技术 SVG 图示库', path: '/diagrams/' },
+]);
+---
+<BaseLayout
+  title="全量 36 张原创技术原理 SVG 图示库（暖亚麻工程绘本 · 支持分馆筛选）"
+  description="梯子库完整 36 张原创可访问技术 SVG 原理图集（C1–C6 每馆 6 张）：覆盖单 GB 象限、annual_total 曲线、优惠三态、Windows 三层出口、VLESS Reality/XHTTP/Hy2、OpenWrt TProxy、DNS 防死锁与 AI CLI 排障。"
+  path="/diagrams/"
+  jsonLd={breadcrumb}
+>
+  <section class="tk-section">
+    <div class="tk-container">
+      <div class="tk-sec-head">
+        <div>
+          <span class="tk-kicker">36 ORIGINAL ACCESSIBLE SVGS · COMPLETE ARCHIVE</span>
+          <h1 class="tk-sec-title">原创技术原理 SVG 图示库 ({ALL_SVG_SPECS.length} 张全实景渲染)</h1>
+          <p class="tk-sec-sub">
+            六大主题馆各 6 张完全独立结构的暖亚麻工程绘本矢量图，均具备 360px 移动端自适配缩放、独立几何拓扑、role="img" 与 title/desc 无障碍标签，并直接嵌入对应技术长文。
+          </p>
+        </div>
+        <a href="/library/" class="tk-btn tk-btn-outline tk-btn-sm">返回六馆总览 →</a>
+      </div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;" id="tkDiagFilterBar">
+        <button type="button" class="tk-chip-btn is-active" data-diag-shelf="ALL">全部六馆 ({ALL_SVG_SPECS.length})</button>
+        {LIBRARY_SHELVES.map((s) => (
+          <button type="button" class="tk-chip-btn" data-diag-shelf={s.code}>{s.code} · {s.shortName} ({s.plannedSvgs})</button>
+        ))}
+      </div>
+
+      <div id="tkDiagGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;margin-bottom:32px;">
+        {ALL_SVG_SPECS.map((d) => {
+          const boundArt = articleMap.get(d.articleId);
+          return (
+            <article class="tk-card" id={d.id} data-shelf={d.shelf} style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="tk-badge is-forest">{d.id} · {d.shelf}</span>
+                <span class="tk-mono" style="font-size:0.74rem;color:var(--tk-ink-muted);">{d.structureType}</span>
+              </div>
+              <h2 style="font-size:1.02rem;margin:0;line-height:1.4;">{d.title}</h2>
+              <p style="margin:0;font-size:0.84rem;color:var(--tk-ink-body);">{d.summary}</p>
+              <DiagramPreviewSvg diagramId={d.id} />
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding-top:4px;font-size:0.82rem;">
+                <span class="tk-mono" style="color:var(--tk-ink-muted);">viewBox {d.viewBoxW}×{d.viewBoxH}</span>
+                {boundArt ? (
+                  <a href={`/articles/${boundArt.slug}/`} style="font-weight:700;">
+                    阅读绑定长文 {boundArt.id} →
+                  </a>
+                ) : (
+                  <span class="tk-mono">{d.articleId}</span>
+                )}
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <h2 style="font-size:1.3rem;margin-bottom:12px;">全部 {ALL_SVG_SPECS.length} 张 SVG 结构与文章绑定清单</h2>
+      <div class="tk-table-wrap">
+        <table class="tk-table" id="tkDiagTable">
+          <thead>
+            <tr>
+              <th>编号</th>
+              <th>所属馆</th>
+              <th>图表主题</th>
+              <th>独立图形结构</th>
+              <th>绑定正文</th>
+              <th>实时锚点</th>
+            </tr>
+          </thead>
+          <tbody>
+            {ALL_SVG_SPECS.map((d) => {
+              const boundArt = articleMap.get(d.articleId);
+              return (
+                <tr data-shelf={d.shelf}>
+                  <td class="tk-mono"><strong>{d.id}</strong></td>
+                  <td class="tk-mono">{d.shelf}</td>
+                  <td>{d.title}</td>
+                  <td style="font-size:0.82rem;color:var(--tk-ink-muted);">{d.structureType}</td>
+                  <td class="tk-mono">
+                    {boundArt ? (
+                      <a href={`/articles/${boundArt.slug}/`}>{d.articleId}</a>
+                    ) : (
+                      d.articleId
+                    )}
+                  </td>
+                  <td>
+                    <a href={`#${d.id}`} class="tk-badge is-ok">跳转查看</a>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline>
+    (function () {
+      var btns = document.querySelectorAll('[data-diag-shelf]');
+      var cards = document.querySelectorAll('#tkDiagGrid article[data-shelf]');
+      var rows = document.querySelectorAll('#tkDiagTable tbody tr');
+
+      function applyShelf(code) {
+        btns.forEach(function (x) {
+          x.classList.toggle('is-active', x.getAttribute('data-diag-shelf') === code);
+        });
+        cards.forEach(function (c) {
+          c.style.display = (code === 'ALL' || c.getAttribute('data-shelf') === code) ? 'flex' : 'none';
+        });
+        rows.forEach(function (tr) {
+          tr.style.display = (code === 'ALL' || tr.getAttribute('data-shelf') === code) ? '' : 'none';
+        });
+      }
+
+      btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyShelf(btn.getAttribute('data-diag-shelf') || 'ALL');
+        });
+      });
+
+      var params = new URLSearchParams(window.location.search);
+      var initShelf = (params.get('shelf') || 'ALL').toUpperCase();
+      if (initShelf !== 'ALL') applyShelf(initShelf);
+    })();
+  </script>
+</BaseLayout>

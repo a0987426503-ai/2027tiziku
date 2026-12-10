@@ -1,0 +1,56 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+
+const breadcrumb = buildBreadcrumbJsonLd([
+  { name: '首页', path: '/' },
+  { name: '更新日志', path: '/changelog/' },
+]);
+---
+<BaseLayout
+  title="项目建设与核心数据更新日志"
+  description="完整记录梯子库 (2027tiziku.blog) 从数据建档锁表、250 篇技术长文生产到 576 条 FAQ 与 36 张 SVG 全站集成核验里程碑。"
+  path="/changelog/"
+  jsonLd={breadcrumb}
+>
+  <section class="tk-section">
+    <div class="tk-container" style="max-width:880px;">
+      <span class="tk-kicker">CHANGELOG</span>
+      <h1 class="tk-sec-title" style="margin-bottom:16px;">梯子库建设与数据审计更新日志</h1>
+
+      <div style="display:grid;gap:14px;">
+        <article class="tk-card">
+          <div class="tk-mono" style="font-size:0.8rem;color:var(--tk-forest);font-weight:700;">2026-12-11 · TASK 04 & TASK 04-R</div>
+          <h2 style="font-size:1.18rem;margin:6px 0;">上线 576 条非模板 FAQ、36 张无障碍 SVG 并完成全站双向映射校准</h2>
+          <p style="margin:0;font-size:0.88rem;">
+            六大专题馆各上线 96 条独立工程 FAQ，配套 36 张暖亚麻原理 SVG 全量实景嵌入正文与图示库；TASK 04-R 修复 11 条相似 FAQ、校准 190 处跨馆 SVG 映射（跨馆错配归零），并完成 949 条离线索引与 Chrome 四视口回归验收。
+          </p>
+        </article>
+
+        <article class="tk-card">
+          <div class="tk-mono" style="font-size:0.8rem;color:var(--tk-forest);font-weight:700;">2026-12-10 · TASK 03 & TASK 03-R</div>
+          <h2 style="font-size:1.18rem;margin:6px 0;">全量上线 250 篇原创深度技术长文（TK-001 至 TK-250）并通过跨站相似度审查</h2>
+          <p style="margin:0;font-size:0.88rem;">
+            分 10 批完成全部 C1–C6 长文上线，含技术原理、可复现配置、风险与回滚及 72 个真实参考域名；经 Chrome CDP 对全量 250 篇文章执行四视口加载、正文、代码块与引用链接逐篇核验。
+          </p>
+        </article>
+
+        <article class="tk-card">
+          <div class="tk-mono" style="font-size:0.8rem;color:var(--tk-forest);font-weight:700;">2026-12-10 · TASK 02</div>
+          <h2 style="font-size:1.18rem;margin:6px 0;">完成独立工程初始化、暖亚麻设计系统 (`--tk-*`) 与核心功能页落地</h2>
+          <p style="margin:0;font-size:0.88rem;">
+            导入经校验的 20 家核心品牌、61 款套餐与 6 份 SHA-256 锁；落地桌面命令搜索栏、双层快捷胶囊带、移动底部 4 键 Tab Bar 与 Bottom Sheet、Split Decision Hero、3 家对比篮、单 GB 算价台、优惠三态台账及双层跋文页脚。
+          </p>
+        </article>
+
+        <article class="tk-card">
+          <div class="tk-mono" style="font-size:0.8rem;color:var(--tk-amber-deep);font-weight:700;">2026-12-10 · TASK 01 & TASK 01-R</div>
+          <h2 style="font-size:1.18rem;margin:6px 0;">完成前置审计、1,062 条跨站去重与页脚隐性协议规范</h2>
+          <p style="margin:0;font-size:0.88rem;">
+            锁定 #1 环球梯与 #7 闪跃（优惠码 shanyue 与 4 档 IPLC 套餐），完成 250 篇选题（重名 0）、576 条 FAQ 规划、36 张 SVG 蓝图规划及 17 道质量门禁设计。
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

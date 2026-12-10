@@ -1,0 +1,320 @@
+---
+import '@/styles/tokens.css';
+import '@/styles/components.css';
+import {
+  FOOTER_COLUMNS,
+  FOOTER_KEYWORD_TAGS,
+  PRIMARY_NAV_LINKS,
+  QUICK_RIBBON_PILLS,
+  SITE_DOMAIN,
+  SITE_NAME,
+  SITE_TAGLINE,
+} from '@/lib/nav';
+import { buildCanonicalUrl, buildFullTitle, type SeoMetaInput } from '@/lib/seo';
+import { CORE_PROVIDERS } from '@/lib/core-data';
+import { LIBRARY_SHELVES } from '@/lib/shelves';
+
+interface Props extends SeoMetaInput {}
+
+const { title, description, path, noindex = false, type = 'website', jsonLd } = Astro.props;
+const fullTitle = buildFullTitle(title);
+const canonicalUrl = buildCanonicalUrl(path);
+const currentPath = path.startsWith('/') ? path : `/${path}`;
+
+const quickIndex = [
+  ...CORE_PROVIDERS.map((p) => ({
+    label: `#${p.rankReference} ${p.name}（${p.discountCode && p.discountCode !== '-' ? p.discountCode : '直购'} · ¥${p.minMonthlyPrice}起）`,
+    type: '机场档案',
+    href: `/airports/${p.id}/`,
+  })),
+  ...LIBRARY_SHELVES.map((s) => ({
+    label: `${s.code} · ${s.name}`,
+    type: '专题馆',
+    href: s.hubPath,
+  })),
+  { label: '61 款套餐单 GB 与倍率算价台', type: '算价工具', href: '/pricing/' },
+  { label: '20 家优惠码三态核验台账（含 AMM / shanyue）', type: '优惠台账', href: '/coupons/' },
+  { label: '常见问答知识库 (FAQ)', type: '问答库', href: '/faq/' },
+  { label: '原创技术 SVG 图示库', type: '图示库', href: '/diagrams/' },
+];
+
+const jsonLdList = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
+---
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow'} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE_NAME} RSS Feed`} href="/rss.xml" />
+
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:type" content={type} />
+    <meta property="og:site_name" content={SITE_NAME} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+
+    {jsonLdList.map((schema) => (
+      <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+    ))}
+  </head>
+  <body>
+    <a href="#tk-main" class="tk-skip-link">跳至正文内容</a>
+
+    <header class="tk-header">
+      <div class="tk-container tk-topbar">
+        <a href="/" class="tk-brand" aria-label={`${SITE_NAME} 首页`}>
+          <img src="/assets/logo-tiziku.svg" alt={`${SITE_NAME} Logo`} width="34" height="34" />
+          <span class="tk-brand-text">
+            <span class="tk-brand-name">{SITE_NAME}</span>
+            <span class="tk-brand-domain">{SITE_DOMAIN.toUpperCase()}</span>
+          </span>
+        </a>
+
+        <!-- 桌面端内置命令搜索栏 -->
+        <div class="tk-cmd-wrap">
+          <form class="tk-cmd-form" action="/search/" method="get" role="search" aria-label="站内命令检索">
+            <input
+              id="tkCmdInput"
+              name="q"
+              type="search"
+              class="tk-cmd-input"
+              placeholder="搜 20家机场 / 61套餐 / 6大专题馆 / FAQ..."
+              autocomplete="off"
+              aria-label="搜索梯子库"
+            />
+            <span class="tk-cmd-kbd" aria-hidden="true">/</span>
+          </form>
+          <div id="tkCmdDropdown" class="tk-cmd-dropdown" role="listbox" aria-label="快捷匹配结果"></div>
+        </div>
+
+        <!-- 桌面端 4 枚精简直链（零悬停下拉） -->
+        <nav class="tk-primary-nav" aria-label="主导航">
+          {PRIMARY_NAV_LINKS.map((item) => {
+            const active = currentPath === item.href || (item.matchPrefix !== '/' && currentPath.startsWith(item.matchPrefix));
+            return (
+              <a href={item.href} class={`tk-nav-link ${active ? 'is-active' : ''}`}>
+                {item.label}
+              </a>
+            );
+          })}
+        </nav>
+
+        <!-- 移动端顶部快捷操作 -->
+        <div class="tk-mobile-actions">
+          <a href="/search/" class="tk-icon-btn" aria-label="前往全站搜索">检索</a>
+          <button type="button" id="tkMobileSheetOpen" class="tk-icon-btn" aria-expanded="false" aria-controls="tkMobileSheet">
+            目录
+          </button>
+        </div>
+      </div>
+
+      <!-- 第二行桌面快选胶囊带 -->
+      <div class="tk-ribbon-wrap">
+        <div class="tk-container tk-ribbon" aria-label="快捷场景与专题带">
+          {QUICK_RIBBON_PILLS.map((pill) => (
+            <a
+              href={pill.href}
+              class={`tk-pill ${pill.accent === 'amber' ? 'is-amber' : pill.accent === 'forest' ? 'is-forest' : ''}`}
+            >
+              {pill.label}
+            </a>
+          ))}
+        </div>
+      </div>
+    </header>
+
+    <main id="tk-main">
+      <slot />
+    </main>
+
+    <!-- 差异化双层档案跋文式页脚：严禁显示 Sitemap / RSS / llms.txt 文字入口或隐藏重复入口 -->
+    <footer class="tk-colophon" aria-label="站点跋文与导航">
+      <div class="tk-container">
+        <div class="tk-colophon-top">
+          <div>
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+              <img src="/assets/logo-tiziku.svg" alt={SITE_NAME} width="32" height="32" />
+              <div>
+                <strong style="font-family:var(--tk-font-display);font-size:1.12rem;color:#FFFFFF;">{SITE_NAME}</strong>
+                <div class="tk-mono" style="font-size:0.72rem;color:#B6C5BC;">{SITE_DOMAIN}</div>
+              </div>
+            </div>
+            <p style="margin:0;font-size:0.86rem;color:#D6E0DA;line-height:1.65;">
+              {SITE_TAGLINE}。坚持「有快照依据才标注、无实测绝不虚构」原则，提供可审计的 20 家核心品牌规格、61 档单 GB 精算与六大专题工程索引。
+            </p>
+          </div>
+
+          <div>
+            <div style="font-size:0.82rem;font-weight:700;color:#FFFFFF;">核心关键词导航</div>
+            <div class="tk-footer-tags">
+              {FOOTER_KEYWORD_TAGS.map((tag) => (
+                <a href={tag.href} class="tk-footer-tag">{tag.label}</a>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div class="tk-colophon-mid">
+          {FOOTER_COLUMNS.map((col) => (
+            <div class="tk-colophon-col">
+              <h3>{col.title}</h3>
+              <ul>
+                {col.links.map((lk) => (
+                  <li><a href={lk.href}>{lk.label}</a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+
+        <div class="tk-colophon-disclosure">
+          <strong>免责声明与商业合作披露：</strong>
+          站内所有机场品牌出站链接均经由 <code class="tk-mono" style="color:#F3C89A;">/go/[brandId]/</code> 跳转并标注 <code class="tk-mono" style="color:#F3C89A;">rel="sponsored noopener noreferrer"</code> 合作推广参数，通过本站通道注册或购买不会增加您的官网实际账单金额；核心排名与价格数据来自静态 SHA-256 锁定快照，未完成实单核验或动态压测的项目均以真实待核实状态公示，最终价格、折扣与服务条款请以各服务商官网结账页实时显示为准。
+        </div>
+      </div>
+    </footer>
+
+    <!-- 移动端底部固定 4 键 App Tab Bar -->
+    <nav class="tk-bottom-bar" aria-label="移动端底部快捷导航">
+      <a href="/" class={`tk-tab-item ${currentPath === '/' ? 'is-active' : ''}`}>
+        <span>首页</span>
+      </a>
+      <a href="/airports/" class={`tk-tab-item ${currentPath.startsWith('/airports') ? 'is-active' : ''}`}>
+        <span>机场库</span>
+      </a>
+      <a href="/pricing/" class={`tk-tab-item ${currentPath.startsWith('/pricing') || currentPath.startsWith('/coupons') ? 'is-active' : ''}`}>
+        <span>算价/优惠</span>
+      </a>
+      <button type="button" id="tkTabSheetBtn" class={`tk-tab-item ${currentPath.startsWith('/library') || currentPath.startsWith('/faq') ? 'is-active' : ''}`} aria-expanded="false" aria-controls="tkMobileSheet">
+        <span>文库/FAQ</span>
+      </button>
+    </nav>
+
+    <!-- 移动端上拉 Bottom Sheet 目录 -->
+    <div id="tkSheetBackdrop" class="tk-sheet-backdrop" aria-hidden="true"></div>
+    <aside id="tkMobileSheet" class="tk-bottom-sheet" aria-label="全站专题目录抽屉" aria-hidden="true">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <strong style="font-family:var(--tk-font-display);font-size:1.05rem;color:var(--tk-ink);">梯子库 · 全站索引</strong>
+        <button type="button" id="tkSheetClose" class="tk-btn tk-btn-sm tk-btn-outline">关闭</button>
+      </div>
+      <div style="display:grid;gap:12px;">
+        <div>
+          <div class="tk-mono" style="font-size:0.75rem;color:var(--tk-ink-muted);margin-bottom:6px;">快捷工具与问答</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <a href="/coupons/" class="tk-btn tk-btn-sm tk-btn-outline">优惠三态台账</a>
+            <a href="/faq/" class="tk-btn tk-btn-sm tk-btn-outline">FAQ 问答库</a>
+            <a href="/diagrams/" class="tk-btn tk-btn-sm tk-btn-outline">技术图示库</a>
+            <a href="/search/" class="tk-btn tk-btn-sm tk-btn-outline">站内搜索</a>
+          </div>
+        </div>
+        <div>
+          <div class="tk-mono" style="font-size:0.75rem;color:var(--tk-ink-muted);margin-bottom:6px;">六大专题文库馆</div>
+          <div style="display:grid;gap:6px;">
+            {LIBRARY_SHELVES.map((s) => (
+              <a href={s.hubPath} class="tk-btn tk-btn-sm tk-btn-outline" style="justify-content:space-between;">
+                <span>{s.code} · {s.name}</span>
+                <span class="tk-mono" style="font-size:0.74rem;color:var(--tk-forest);">{s.plannedArticles}篇</span>
+              </a>
+            ))}
+          </div>
+        </div>
+        <div>
+          <div class="tk-mono" style="font-size:0.75rem;color:var(--tk-ink-muted);margin-bottom:6px;">核心聚焦与站务</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <a href="/airports/huanqiuti/" class="tk-btn tk-btn-sm tk-btn-outline">#1 环球梯</a>
+            <a href="/airports/shanyue/" class="tk-btn tk-btn-sm tk-btn-outline">#7 闪跃</a>
+            <a href="/methodology/" class="tk-btn tk-btn-sm tk-btn-outline">评测方法论</a>
+            <a href="/about/" class="tk-btn tk-btn-sm tk-btn-outline">关于与声明</a>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <script is:inline define:vars={{ quickIndex }}>
+      (function () {
+        var cmdInput = document.getElementById('tkCmdInput');
+        var dropdown = document.getElementById('tkCmdDropdown');
+        if (cmdInput && dropdown) {
+          document.addEventListener('keydown', function (ev) {
+            if (ev.key === '/' && document.activeElement !== cmdInput && !/INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '')) {
+              ev.preventDefault();
+              cmdInput.focus();
+            }
+          });
+          cmdInput.addEventListener('input', function () {
+            var q = (cmdInput.value || '').trim().toLowerCase();
+            if (!q) {
+              dropdown.classList.remove('is-open');
+              dropdown.innerHTML = '';
+              return;
+            }
+            var hits = quickIndex.filter(function (x) {
+              return x.label.toLowerCase().indexOf(q) !== -1;
+            }).slice(0, 6);
+            if (!hits.length) {
+              dropdown.classList.remove('is-open');
+              dropdown.innerHTML = '';
+              return;
+            }
+            dropdown.innerHTML = '';
+            hits.forEach(function (h) {
+              var a = document.createElement('a');
+              a.href = h.href;
+              a.className = 'tk-cmd-match';
+              var sp1 = document.createElement('span');
+              sp1.textContent = h.label;
+              var sp2 = document.createElement('span');
+              sp2.className = 'tk-cmd-match-type';
+              sp2.textContent = h.type;
+              a.appendChild(sp1);
+              a.appendChild(sp2);
+              dropdown.appendChild(a);
+            });
+            dropdown.classList.add('is-open');
+          });
+          document.addEventListener('click', function (ev) {
+            if (!cmdInput.contains(ev.target) && !dropdown.contains(ev.target)) {
+              dropdown.classList.remove('is-open');
+            }
+          });
+        }
+
+        // Bottom Sheet control
+        var sheet = document.getElementById('tkMobileSheet');
+        var backdrop = document.getElementById('tkSheetBackdrop');
+        var triggers = [document.getElementById('tkMobileSheetOpen'), document.getElementById('tkTabSheetBtn')];
+        var closeBtn = document.getElementById('tkSheetClose');
+
+        function setSheet(open) {
+          if (!sheet || !backdrop) return;
+          sheet.classList.toggle('is-open', open);
+          backdrop.classList.toggle('is-open', open);
+          sheet.setAttribute('aria-hidden', open ? 'false' : 'true');
+          backdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
+          triggers.forEach(function (t) {
+            if (t) t.setAttribute('aria-expanded', open ? 'true' : 'false');
+          });
+        }
+
+        triggers.forEach(function (t) {
+          if (t) t.addEventListener('click', function () {
+            var isOpen = sheet && sheet.classList.contains('is-open');
+            setSheet(!isOpen);
+          });
+        });
+        if (closeBtn) closeBtn.addEventListener('click', function () { setSheet(false); });
+        if (backdrop) backdrop.addEventListener('click', function () { setSheet(false); });
+      })();
+    </script>
+  </body>
+</html>

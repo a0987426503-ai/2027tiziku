@@ -1,0 +1,28 @@
+---
+import { getSvgSpec } from '@/data/svgs';
+
+interface Props {
+  diagramId: string;
+}
+
+const { diagramId } = Astro.props;
+const spec = getSvgSpec(diagramId);
+const idSlug = diagramId.toLowerCase();
+const titleId = `${idSlug}-title`;
+const descId = `${idSlug}-desc`;
+---
+{spec ? (
+  <div class="tk-svg-frame" id={spec.id}>
+    <svg
+      class="tk-svg-canvas"
+      viewBox={`0 0 ${spec.viewBoxW} ${spec.viewBoxH}`}
+      role="img"
+      aria-labelledby={`${titleId} ${descId}`}
+      data-svg-id={spec.id}
+    >
+      <title id={titleId}>{spec.ariaTitle}</title>
+      <desc id={descId}>{spec.ariaDesc}</desc>
+      <Fragment set:html={spec.bodySvg} />
+    </svg>
+  </div>
+) : null}

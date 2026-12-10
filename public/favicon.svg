@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="梯子库 Logo">
+  <rect x="4" y="4" width="56" height="56" rx="14" fill="#FBF9F5" stroke="#14533C" stroke-width="2.5"/>
+  <rect x="13" y="18" width="24" height="32" rx="4" fill="#F2EFE8" stroke="#B8C7BE" stroke-width="1.5"/>
+  <rect x="19" y="14" width="24" height="32" rx="4" fill="#EAF4F0" stroke="#14533C" stroke-width="1.75"/>
+  <rect x="25" y="10" width="25" height="34" rx="4" fill="#FFFFFF" stroke="#14533C" stroke-width="2.2"/>
+  <path d="M29 36 L35 36 L35 28 L41 28 L41 20 L46 20" fill="none" stroke="#C86D1A" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="46" cy="20" r="2.6" fill="#14533C"/>
+</svg>

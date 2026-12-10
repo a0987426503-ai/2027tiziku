@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { CORE_PROVIDERS, getAffByBrandId } from '@/lib/core-data';
+import type { ProviderRecord } from '@/types/core';
+
+export function getStaticPaths() {
+  return CORE_PROVIDERS.map((provider) => ({
+    params: { brandId: provider.id },
+    props: { provider },
+  }));
+}
+
+interface Props {
+  provider: ProviderRecord;
+}
+
+const { provider } = Astro.props;
+const aff = getAffByBrandId(provider.id);
+const targetUrl = aff?.affiliateUrl || provider.affiliateUrl;
+const code = provider.discountCode && provider.discountCode !== '-' ? provider.discountCode : '';
+---
+<BaseLayout
+  title={`前往 ${provider.name} 官方页面 (${provider.id})`}
+  description={`正在安全中转前往 ${provider.name} 官方注册或套餐页面，本跳转页面已设为 noindex 并附带合作披露。`}
+  path={`/go/${provider.id}/`}
+  noindex={true}
+>
+  <section class="tk-section">
+    <div class="tk-container" style="max-width:680px;">
+      <div class="tk-card" style="text-align:center;padding:28px 22px;">
+        <span class="tk-badge is-forest" style="margin-bottom:10px;">安全外链中转 · #{provider.rankReference} {provider.name}</span>
+        <h1 style="font-size:1.55rem;margin-bottom:10px;">即将前往 {provider.name} 官方网站</h1>
+        <p style="font-size:0.9rem;color:var(--tk-ink-body);margin:0 0 16px;">
+          本链接附带合作推广参数，不会增加您的官网实际下单费用。最终套餐价格、折扣率与服务条款请以官网结账页为准。
+        </p>
+
+        {code && (
+          <div style="margin-bottom:16px;">
+            <span class="tk-coupon-chip">可用优惠码记录：{code}（{provider.discountStatusLabel}）</span>
+          </div>
+        )}
+
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px;">
+          <a href={targetUrl} rel="sponsored noopener noreferrer" class="tk-btn tk-btn-primary">
+            立即打开 {provider.name} 官网 →
+          </a>
+          <a href={`/airports/${provider.id}/`} class="tk-btn tk-btn-outline">
+            返回 {provider.name} 档案页
+          </a>
+        </div>
+
+        <p class="tk-mono" style="margin:18px 0 0;font-size:0.75rem;color:var(--tk-ink-muted);word-break:break-all;">
+          目标地址：{targetUrl}
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

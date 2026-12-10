@@ -1,0 +1,26 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="页面未找到 (404)"
+  description="您访问的梯子库页面不存在、已更换地址或链接拼写有误，可一键返回首页、20 家机场档案库或全站离线搜索页查找。"
+  path="/404.html"
+  noindex={true}
+>
+  <section class="tk-section">
+    <div class="tk-container" style="max-width:640px;text-align:center;">
+      <div class="tk-card" style="padding:36px 24px;">
+        <div class="tk-mono" style="font-size:2.4rem;font-weight:800;color:var(--tk-amber-deep);">404</div>
+        <h1 style="font-size:1.55rem;margin:8px 0 10px;">未找到请求的页面</h1>
+        <p style="margin:0 0 20px;color:var(--tk-ink-muted);">
+          您访问的地址可能已移动、下线或存在输入拼写偏差，请通过下方入口前往站内检索或核心导航。
+        </p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+          <a href="/" class="tk-btn tk-btn-primary">返回首页</a>
+          <a href="/search/" class="tk-btn tk-btn-outline">全站搜索</a>
+          <a href="/airports/" class="tk-btn tk-btn-outline">20 家机场库</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

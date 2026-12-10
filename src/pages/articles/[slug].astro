@@ -1,0 +1,396 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import DiagramPreviewSvg from '@/components/DiagramPreviewSvg.astro';
+import { ALL_ARTICLES, getArticleBySlug } from '@/data/articles';
+import { DIAGRAM_BLUEPRINTS } from '@/data/diagrams-seed';
+import { getFaqsByArticleId } from '@/data/faqs';
+import { CORE_PROVIDERS, getCouponBadgeMeta } from '@/lib/core-data';
+import { SITE_NAME, SITE_ORIGIN } from '@/lib/nav';
+import { buildBreadcrumbJsonLd, buildCanonicalUrl } from '@/lib/seo';
+import { getShelfByCode } from '@/lib/shelves';
+import type { FullArticleRecord } from '@/types/core';
+
+export function getStaticPaths() {
+  return ALL_ARTICLES.map((article) => ({
+    params: { slug: article.slug },
+    props: { article },
+  }));
+}
+
+interface Props {
+  article: FullArticleRecord;
+}
+
+const { article } = Astro.props;
+const shelfMeta = getShelfByCode(article.shelf);
+const diagramMeta = DIAGRAM_BLUEPRINTS.find((d) => d.id === article.diagramId);
+const linkedLibraryFaqs = getFaqsByArticleId(article.id);
+
+const relatedArticles = article.relatedSlugs
+  .map((s) => getArticleBySlug(s))
+  .filter((x): x is FullArticleRecord => Boolean(x));
+
+const providerMap = new Map(CORE_PROVIDERS.map((p) => [p.id, p]));
+const relatedBrands = article.relatedBrands
+  .map((id) => providerMap.get(id))
+  .filter((x): x is NonNullable<typeof x> => Boolean(x));
+
+function escapeHtml(raw: string): string {
+  return raw
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderInlineRich(raw: string): string {
+  let out = escapeHtml(raw);
+  out = out.replace(/`([^`]+)`/g, '<code class="tk-inline-code">$1</code>');
+  out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  return out;
+}
+
+const totalChars =
+  article.lead.length +
+  article.principleSummary.length +
+  article.sections.reduce(
+    (acc, sec) =>
+      acc +
+      sec.heading.length +
+      sec.paragraphs.join('').length +
+      (sec.bullets ? sec.bullets.join('').length : 0),
+    0
+  ) +
+  article.troubleshooting.diagnosis.join('').length +
+  article.riskAndRollback.riskNote.length +
+  article.faqs.reduce((acc, f) => acc + f.q.length + f.a.length, 0);
+
+const articleUrl = buildCanonicalUrl(`/articles/${article.slug}/`);
+
+const jsonLd = [
+  buildBreadcrumbJsonLd([
+    { name: '首页', path: '/' },
+    { name: '专题文库', path: '/library/' },
+    { name: `${shelfMeta.code} · ${shelfMeta.name}`, path: shelfMeta.hubPath },
+    { name: `${article.id}`, path: `/articles/${article.slug}/` },
+  ]),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: article.title,
+    alternativeHeadline: article.seoTitle,
+    description: article.seoDescription,
+    keywords: article.primaryKeyword,
+    inLanguage: 'zh-CN',
+    datePublished: article.updatedAt,
+    dateModified: article.updatedAt,
+    mainEntityOfPage: articleUrl,
+    author: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: `${SITE_ORIGIN}/`,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      url: `${SITE_ORIGIN}/`,
+      logo: {
+        '@type': 'ImageObject',
+        url: `${SITE_ORIGIN}/assets/logo-tiziku.svg`,
+      },
+    },
+  },
+];
+---
+<BaseLayout
+  title={article.seoTitle}
+  description={article.seoDescription}
+  path={`/articles/${article.slug}/`}
+  type="article"
+  jsonLd={jsonLd}
+>
+  <article class="tk-section">
+    <div class="tk-container tk-article-layout">
+      <div class="tk-article-main">
+        <nav aria-label="面包屑导航" class="tk-breadcrumb">
+          <a href="/">首页</a> / <a href="/library/">六大专题馆</a> /{' '}
+          <a href={shelfMeta.hubPath}>{shelfMeta.code} · {shelfMeta.shortName}</a> /{' '}
+          <span class="tk-mono">{article.id}</span>
+        </nav>
+
+        <header class="tk-card tk-article-header">
+          <div class="tk-article-meta-row">
+            <span class="tk-badge is-forest">{article.id} · {shelfMeta.code} {shelfMeta.shortName}</span>
+            <span class="tk-badge is-amber">{article.searchIntent}</span>
+            <span class="tk-mono" style="font-size:0.78rem;color:var(--tk-ink-muted);">
+              主词：{article.primaryKeyword} · 约 {totalChars} 字 · 核验 {article.updatedAt}
+            </span>
+          </div>
+          <h1 class="tk-article-h1" set:html={renderInlineRich(article.title)} />
+          <p class="tk-article-lead" set:html={renderInlineRich(article.lead)} />
+        </header>
+
+        <!-- 快速章节目录 -->
+        <nav aria-label="本文技术导航" class="tk-toc-box">
+          <div class="tk-toc-title">本文工程阅读导航</div>
+          <ol class="tk-toc-list">
+            <li><a href="#tk-principle">0. 核心技术原理边界</a></li>
+            {article.sections.map((sec, idx) => (
+              <li>
+                <a href={`#tk-sec-${idx + 1}`}>
+                  {idx + 1}. <span set:html={renderInlineRich(sec.heading)} />
+                </a>
+              </li>
+            ))}
+            <li><a href="#tk-troubleshoot">故障场景与排查步骤</a></li>
+            <li><a href="#tk-risk">风险提示与可逆回滚</a></li>
+            <li><a href="#tk-faqs">常见问题与联动 FAQ ({article.faqs.length + linkedLibraryFaqs.length})</a></li>
+            <li><a href="#tk-refs">参考资料与关联机场 ({article.references.length})</a></li>
+          </ol>
+        </nav>
+
+        <!-- 技术原理边界 -->
+        <section id="tk-principle" class="tk-callout is-forest">
+          <div class="tk-callout-label">CORE TECHNICAL PRINCIPLE · 技术原理与数据口径</div>
+          <p style="margin:0;" set:html={renderInlineRich(article.principleSummary)} />
+        </section>
+
+        <!-- 主体小节 -->
+        {article.sections.map((sec, idx) => (
+          <section id={`tk-sec-${idx + 1}`} class="tk-article-sec">
+            <h2 class="tk-article-h2" set:html={renderInlineRich(sec.heading)} />
+            {sec.paragraphs.map((p) => (
+              <p class="tk-article-p" set:html={renderInlineRich(p)} />
+            ))}
+            {sec.bullets && sec.bullets.length > 0 && (
+              <ul class="tk-article-bullets">
+                {sec.bullets.map((b) => (
+                  <li set:html={renderInlineRich(b)} />
+                ))}
+              </ul>
+            )}
+            {sec.codeBlock && (
+              <div class="tk-code-box">
+                <div class="tk-code-head">
+                  <div>
+                    <span class="tk-mono tk-code-lang">{sec.codeBlock.lang.toUpperCase()}</span>
+                    <span class="tk-code-title">{sec.codeBlock.title}</span>
+                  </div>
+                  <button type="button" class="tk-code-copy" data-copy-code={sec.codeBlock.code}>
+                    复制配置
+                  </button>
+                </div>
+                <pre class="tk-code-pre"><code>{sec.codeBlock.code}</code></pre>
+              </div>
+            )}
+          </section>
+        ))}
+
+        <!-- 关联图示预览 -->
+        {diagramMeta && (
+          <section class="tk-article-sec">
+            <div class="tk-sec-head" style="margin-bottom:10px;">
+              <div>
+                <span class="tk-kicker">ASSOCIATED DIAGRAM · {diagramMeta.id} · {diagramMeta.structureType}</span>
+                <h2 class="tk-article-h2" style="margin:2px 0 0;">配套原理解剖图：{diagramMeta.title}</h2>
+              </div>
+              <a href={`/diagrams/#${diagramMeta.id}`} class="tk-btn tk-btn-sm tk-btn-outline">图库定位 {diagramMeta.id} →</a>
+            </div>
+            <DiagramPreviewSvg diagramId={diagramMeta.id} />
+            <p style="margin:8px 0 0;font-size:0.84rem;color:var(--tk-ink-muted);">{diagramMeta.summary}</p>
+          </section>
+        )}
+
+        <!-- 故障排查 -->
+        <section id="tk-troubleshoot" class="tk-callout is-amber">
+          <div class="tk-callout-label">TROUBLESHOOTING SCENARIO · 真实故障场景定位</div>
+          <p class="tk-trouble-symptom">
+            <strong>典型现象：</strong>
+            <span set:html={renderInlineRich(article.troubleshooting.symptom)} />
+          </p>
+          <ol class="tk-article-ol">
+            {article.troubleshooting.diagnosis.map((step) => (
+              <li set:html={renderInlineRich(step)} />
+            ))}
+          </ol>
+        </section>
+
+        <!-- 风险提示与回滚 -->
+        <section id="tk-risk" class="tk-callout is-warn">
+          <div class="tk-callout-label">RISK &amp; ROLLBACK · 风险边界与可逆回滚操作</div>
+          <p style="margin:0 0 10px;" set:html={renderInlineRich(article.riskAndRollback.riskNote)} />
+          <ul class="tk-article-bullets" style="margin:0;">
+            {article.riskAndRollback.rollbackSteps.map((step) => (
+              <li set:html={renderInlineRich(step)} />
+            ))}
+          </ul>
+        </section>
+
+        <!-- 文末独立 FAQ -->
+        <section id="tk-faqs" class="tk-article-sec">
+          <div class="tk-sec-head" style="margin-bottom:12px;">
+            <div>
+              <span class="tk-kicker">ARTICLE FAQ</span>
+              <h2 class="tk-article-h2" style="margin:2px 0 0;">常见疑问与边界解答</h2>
+            </div>
+            <a href={`/faq/?shelf=${article.shelf}`} class="tk-btn tk-btn-sm tk-btn-outline">
+              前往 {article.shelf} 馆 FAQ 库 →
+            </a>
+          </div>
+          <div class="tk-faq-list">
+            {article.faqs.map((faq, idx) => (
+              <div class={`tk-faq-item ${idx === 0 ? 'is-open' : ''}`}>
+                <button type="button" class="tk-faq-btn" aria-expanded={idx === 0 ? 'true' : 'false'}>
+                  <span set:html={renderInlineRich(faq.q)} />
+                  <span class="tk-mono" style="flex-shrink:0;color:var(--tk-forest);">+</span>
+                </button>
+                <div class="tk-faq-body">
+                  <p style="margin:10px 0 0;" set:html={renderInlineRich(faq.a)} />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {linkedLibraryFaqs.length > 0 && (
+            <div style="margin-top:18px;padding-top:16px;border-top:1px dashed var(--tk-line);">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                <span class="tk-mono" style="font-size:0.8rem;font-weight:700;color:var(--tk-forest);">
+                  LIBRARY BIDIRECTIONAL FAQ · 576 问答库本文直连（{linkedLibraryFaqs.length} 条）
+                </span>
+                <a href={`/faq/?shelf=${article.shelf}#${linkedLibraryFaqs[0].id}`} style="font-size:0.82rem;font-weight:700;">
+                  在 /faq/ 交互库展开定位 →
+                </a>
+              </div>
+              <div class="tk-faq-list">
+                {linkedLibraryFaqs.map((lf) => (
+                  <div class="tk-faq-item is-open">
+                    <div style="padding:12px 16px;">
+                      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px;">
+                        <span class="tk-badge is-forest">{lf.id}</span>
+                        <span class="tk-badge is-muted">{lf.categoryLabel}</span>
+                        <strong style="color:var(--tk-ink);font-size:0.94rem;">{lf.question}</strong>
+                      </div>
+                      <p style="margin:0 0 8px;font-size:0.88rem;color:var(--tk-ink-body);">{lf.answer}</p>
+                      {lf.example && <pre class="tk-faq-example"><code>{lf.example}</code></pre>}
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font-size:0.8rem;">
+                        <span style="color:var(--tk-amber-deep);">边界：{lf.riskBoundary}</span>
+                        <a href={`/faq/?shelf=${lf.shelfCode}#${lf.id}`} style="font-weight:700;white-space:nowrap;">
+                          前往百科定位 {lf.id} →
+                        </a>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        <!-- 参考资料与来源 -->
+        <section id="tk-refs" class="tk-card" style="margin-top:20px;">
+          <span class="tk-kicker">VERIFIED REFERENCES · 官方文档与溯源地址</span>
+          <h2 style="font-size:1.1rem;margin:4px 0 10px;">参考资料</h2>
+          <ul style="margin:0;padding-left:18px;display:grid;gap:6px;font-size:0.88rem;">
+            {article.references.map((ref) => (
+              <li>
+                <a href={ref.url} target="_blank" rel="noopener noreferrer">
+                  {ref.label}
+                </a>
+                <span class="tk-mono" style="font-size:0.76rem;color:var(--tk-ink-muted);margin-left:6px;word-break:break-all;">
+                  ({ref.url})
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+
+      <!-- 右侧栏：关联锁定机场 + 3 篇内链 -->
+      <aside class="tk-article-aside" aria-label="本文关联机场档案与延伸阅读">
+        <div class="tk-card">
+          <span class="tk-kicker">LOCKED PROVIDERS</span>
+          <h2 style="font-size:1.05rem;margin:4px 0 12px;">本文关联锁定品牌</h2>
+          <div style="display:grid;gap:10px;">
+            {relatedBrands.map((b) => {
+              const badge = getCouponBadgeMeta(b.discountVerificationStatus);
+              return (
+                <div class="tk-aside-brand">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <a href={`/airports/${b.id}/`} style="font-weight:700;color:var(--tk-ink);">
+                      #{b.rankReference} {b.name}
+                    </a>
+                    <span class="tk-mono" style="font-size:0.78rem;color:var(--tk-forest);font-weight:700;">
+                      ¥{b.minMonthlyPrice}起
+                    </span>
+                  </div>
+                  <div style="font-size:0.78rem;color:var(--tk-ink-muted);margin:4px 0 6px;">
+                    {b.lineTypeRaw} · {b.discountCode && b.discountCode !== '-' ? `码 ${b.discountCode}` : '直购无码'}
+                  </div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                    <span class={`tk-badge ${badge.toneClass}`} style="font-size:0.72rem;">{badge.label}</span>
+                    <a href={`/go/${b.id}/`} rel="sponsored noopener noreferrer" style="font-size:0.78rem;font-weight:700;">
+                      官网直达 →
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--tk-sand);display:flex;gap:8px;">
+            <a href="/pricing/" class="tk-btn tk-btn-sm tk-btn-outline" style="flex:1;">单 GB 算价</a>
+            <a href="/coupons/" class="tk-btn tk-btn-sm tk-btn-outline" style="flex:1;">优惠核验</a>
+          </div>
+        </div>
+
+        <div class="tk-card">
+          <span class="tk-kicker">RELATED ENGINEERING GUIDES</span>
+          <h2 style="font-size:1.05rem;margin:4px 0 12px;">延伸工程阅读 ({relatedArticles.length})</h2>
+          <div style="display:grid;gap:10px;">
+            {relatedArticles.map((relArt) => (
+              <a href={`/articles/${relArt.slug}/`} class="tk-aside-rel">
+                <span class="tk-mono" style="font-size:0.72rem;color:var(--tk-forest);font-weight:700;">
+                  {relArt.id} · {relArt.shelf}
+                </span>
+                <strong style="font-size:0.86rem;color:var(--tk-ink);line-height:1.4;">{relArt.title}</strong>
+                <span style="font-size:0.75rem;color:var(--tk-ink-muted);">主词：{relArt.primaryKeyword}</span>
+              </a>
+            ))}
+          </div>
+          <div style="margin-top:12px;">
+            <a href="/articles/" class="tk-btn tk-btn-sm tk-btn-primary" style="width:100%;">
+              返回 250 篇全站目录
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </article>
+
+  <script is:inline>
+    (function () {
+      document.querySelectorAll('[data-copy-code]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var code = btn.getAttribute('data-copy-code') || '';
+          if (navigator.clipboard && code) {
+            navigator.clipboard.writeText(code).catch(function () {});
+          }
+          var orig = btn.textContent;
+          btn.textContent = '已复制';
+          setTimeout(function () {
+            btn.textContent = orig || '复制配置';
+          }, 1400);
+        });
+      });
+
+      document.querySelectorAll('#tk-faqs .tk-faq-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var item = btn.closest('.tk-faq-item');
+          if (!item) return;
+          var open = item.classList.toggle('is-open');
+          btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

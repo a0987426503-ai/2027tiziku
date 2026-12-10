@@ -1,0 +1,35 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+
+const breadcrumb = buildBreadcrumbJsonLd([
+  { name: '首页', path: '/' },
+  { name: '关于本站', path: '/about/' },
+]);
+---
+<BaseLayout
+  title="关于梯子库 (2027tiziku.blog)"
+  description="了解梯子库的独立编辑定位、20 家核心品牌收录规范、无模板知识工程体系与跨端验证标准。"
+  path="/about/"
+  jsonLd={breadcrumb}
+>
+  <section class="tk-section">
+    <div class="tk-container" style="max-width:860px;">
+      <span class="tk-kicker">ABOUT TIZIKU</span>
+      <h1 class="tk-sec-title" style="margin-bottom:14px;">关于梯子库（2027tiziku.blog）</h1>
+
+      <div class="tk-card" style="display:grid;gap:12px;font-size:0.92rem;">
+        <p style="margin:0;">
+          <strong>梯子库（2027tiziku.blog）</strong>是一座面向国内开发者、跨境办公人群与家庭实验室玩家的独立跨境网络档案书库与算价决策工作台。
+        </p>
+        <p style="margin:0;">
+          与单纯罗列推荐名单的导航页不同，本站将核心精力放在两件可核验的事情上：一是把 20 家核心品牌与 61 款套餐的周期语义（按月重置 vs 整年总量 vs 不限时买断）、倍率损耗与优惠码证据边界算清；二是以「六大主题馆」系统化沉淀客户端、传输协议、专线路由、DNS/IPv6 与 AI 研发排障手册。
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;">
+          <a href="/methodology/" class="tk-btn tk-btn-sm tk-btn-primary">阅读评测方法论</a>
+          <a href="/disclaimer/" class="tk-btn tk-btn-sm tk-btn-outline">查看免责与商业披露</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

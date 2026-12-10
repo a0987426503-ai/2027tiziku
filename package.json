@@ -1,0 +1,44 @@
+{
+  "name": "2027tiziku-blog",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "梯子库 (2027tiziku.blog) — 暖亚麻档案书库与跨境网络决策工作台，锁定20家核心机场档案与6馆工程手册",
+  "engines": {
+    "node": ">=22.23.4",
+    "npm": ">=9.6.5"
+  },
+  "scripts": {
+    "dev": "astro dev",
+    "prebuild": "node scripts/verify-core-data.mjs",
+    "build": "astro build",
+    "preview": "astro preview",
+    "astro": "astro",
+    "typecheck": "astro check && tsc --noEmit",
+    "data:import": "node scripts/import-core-data.mjs",
+    "verify:data": "node scripts/verify-core-data.mjs",
+    "verify:articles": "node scripts/audit-articles.mjs",
+    "verify:faqs": "node scripts/audit-faqs.mjs",
+    "verify:svgs": "node scripts/audit-svgs.mjs",
+    "verify:footer": "node scripts/verify-footer-and-feeds.mjs",
+    "verify:seo": "node scripts/seo-dist-check.mjs",
+    "verify:links": "node scripts/link-integrity-check.mjs",
+    "verify:similarity": "node scripts/similarity-check.mjs",
+    "verify:security": "node scripts/security-audit.mjs",
+    "verify:indexnow": "node scripts/indexnow-verify.mjs",
+    "verify:chrome": "node scripts/chrome-qa.mjs",
+    "verify:all": "npm run verify:data && npm run verify:articles && npm run verify:faqs && npm run verify:svgs && npm run typecheck && npm run build && npm run verify:footer && npm run verify:seo && npm run verify:links && npm run verify:similarity && npm run verify:security && npm run verify:indexnow",
+    "indexnow:submit": "node scripts/indexnow-submit.mjs"
+  },
+  "dependencies": {
+    "astro": "^7.5.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "typescript": "^5.8.2"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
+  }
+}

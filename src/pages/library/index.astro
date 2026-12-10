@@ -1,0 +1,58 @@
+---
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { LIBRARY_SHELVES } from '@/lib/shelves';
+import { buildBreadcrumbJsonLd } from '@/lib/seo';
+
+const breadcrumb = buildBreadcrumbJsonLd([
+  { name: '首页', path: '/' },
+  { name: '六大专题文库', path: '/library/' },
+]);
+---
+<BaseLayout
+  title="六大主题馆专题文库总览 (C1–C6 · 250 篇全栈长文 + 576 FAQ + 36 SVG)"
+  description="梯子库原创六大主题馆（C1 档案算价、C2 客户端工程、C3 协议内核、C4 专线路由、C5 隐私与 DNS、C6 AI 与排障），完整接入 250 篇全栈长文、576 条非模板 FAQ 与 36 张原创 SVG 图示。"
+  path="/library/"
+  jsonLd={breadcrumb}
+>
+  <section class="tk-section">
+    <div class="tk-container">
+      <div class="tk-sec-head">
+        <div>
+          <span class="tk-kicker">SIX LIBRARY SHELVES · 250 ARTICLES · 576 FAQS · 36 SVGS</span>
+          <h1 class="tk-sec-title">六大主题馆专题文库总览</h1>
+          <p class="tk-sec-sub">全站 250 篇工程长文、576 条独立非模板 FAQ 与 36 张无障碍技术 SVG 图示已按六大主题馆完成全量生态对接。</p>
+        </div>
+        <a href="/articles/" class="tk-btn tk-btn-primary tk-btn-sm">浏览全部 250 篇总目录 →</a>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:18px;">
+        {LIBRARY_SHELVES.map((s) => (
+          <article class="tk-card" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px;">
+            <div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <span class="tk-badge is-forest">{s.code} · {s.shortName}</span>
+                <span class="tk-mono" style="font-size:0.78rem;color:var(--tk-ink-muted);">
+                  {s.plannedArticles} 篇 · {s.plannedSvgs} 图 · {s.plannedFaqs} FAQ
+                </span>
+              </div>
+              <h2 style="font-size:1.25rem;margin-bottom:8px;">
+                <a href={s.hubPath} style="color:var(--tk-ink);">{s.name}</a>
+              </h2>
+              <p style="margin:0 0 12px;font-size:0.88rem;color:var(--tk-ink-body);">{s.description}</p>
+              <div style="display:flex;flex-wrap:wrap;gap:6px;">
+                {s.focusKeywords.map((kw) => (
+                  <span class="tk-pill">{kw}</span>
+                ))}
+              </div>
+            </div>
+
+            <div style="display:flex;gap:8px;padding-top:10px;border-top:1px solid var(--tk-sand);">
+              <a href={s.hubPath} class="tk-btn tk-btn-sm tk-btn-primary" style="flex:1;">进入 {s.code} 专题馆</a>
+              <a href={`/faq/?shelf=${s.code}`} class="tk-btn tk-btn-sm tk-btn-outline">本馆 FAQ</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>

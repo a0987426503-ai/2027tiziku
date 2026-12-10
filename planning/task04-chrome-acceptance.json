@@ -1,0 +1,75 @@
+{
+  "generatedAt": "2026-12-10T19:13:16.937Z",
+  "chromeExecutable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+  "faq576Desktop": {
+    "totalItems": 576,
+    "shelfCounts": {
+      "C1": 96,
+      "C2": 96,
+      "C3": 96,
+      "C4": 96,
+      "C5": 96,
+      "C6": 96
+    },
+    "searchHits": {
+      "shanyue": 34,
+      "excludedportrange": 3,
+      "annual_total": 6
+    },
+    "afterCollapseOpen": 0,
+    "afterExpandOpen": 576,
+    "statsSample": "当前匹配：34 / 576 条问答"
+  },
+  "faqUrlFilter": {
+    "visible": 13,
+    "activeShelf": "C3",
+    "qVal": "xhttp"
+  },
+  "faqHashCheck": {
+    "isOpen": true,
+    "visible": true
+  },
+  "diagrams36Desktop": {
+    "totalSvgs": 36,
+    "badSvgs": 0,
+    "c4Visible": 6,
+    "overflow": false
+  },
+  "responsive4Viewports": [
+    {
+      "viewport": "1440x900",
+      "faqCount": 576,
+      "diagramsSvgs": 36,
+      "overflow": false
+    },
+    {
+      "viewport": "768x1024",
+      "homeOverflow": false,
+      "diagramsOverflow": false,
+      "diagramsSvgs": 36,
+      "faqOverflow": false,
+      "faqCount": 576
+    },
+    {
+      "viewport": "390x844",
+      "homeOverflow": false,
+      "diagramsOverflow": false,
+      "diagramsSvgs": 36,
+      "faqOverflow": false,
+      "faqCount": 576
+    },
+    {
+      "viewport": "360x800",
+      "homeOverflow": false,
+      "diagramsOverflow": false,
+      "diagramsSvgs": 36,
+      "faqOverflow": false,
+      "faqCount": 576
+    }
+  ],
+  "navCycle": {
+    "afterJumpUrl": "/articles/tiziku-core-20-methodology-and-sha256-lock/",
+    "afterBackReloadUrl": "/faq/",
+    "afterFwdUrl": "/articles/tiziku-core-20-methodology-and-sha256-lock/"
+  }
+}
